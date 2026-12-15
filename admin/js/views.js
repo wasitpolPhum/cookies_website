@@ -1,4 +1,4 @@
-/* ====== Admin Portal Views & Monochrome SVG Icons ====== */
+/* ====== Admin Portal Views (Airy, Readable Pill-Tab Layout · Full Features) ====== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,7 +36,6 @@ const ICON = {
   eye:      '<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
   ext:      '<svg class="ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
   logout:   '<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
-  menu:     '<svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
   img:      '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
   phone:    '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
   mail:     '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
@@ -46,13 +45,13 @@ const ICON = {
 
 const logoSVG = () => `<svg class="logo-svg" viewBox="0 0 100 100" aria-hidden="true">
   <circle cx="50" cy="50" r="47" fill="var(--primary)"/>
-  <circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft)" stroke-width="2" opacity=".88"/>
+  <circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft)" stroke-width="2" opacity=".9"/>
   <text x="50" y="64" text-anchor="middle" font-family="SOV_PraePan,Georgia,serif" font-weight="700" font-size="42" fill="var(--bg)">CH</text>
 </svg>`;
 
 const pageLabel = h => {
   const k = (h || '').replace(/^#\/?/, '').split(/[/?]/)[0] || 'home';
-  return ({ home: 'หน้าแรก', products: 'สินค้าทั้งหมด', cart: 'ตะกร้าสินค้า', checkout: 'เช็คเอาต์', payment: 'ชำระเงิน', upload: 'แจ้งโอนสลิป', orders: 'ประวัติคำสั่งซื้อ', order: 'ดูออเดอร์', profile: 'โปรไฟล์', contact: 'ติดต่อร้าน', 'admin-portal': 'หน้าแอดมิน' })[k] || k;
+  return ({ home: 'หน้าแรก', products: 'สินค้าทั้งหมด', cart: 'ตะกร้าสินค้า', checkout: 'เช็คเอาต์', payment: 'ชำระเงิน', upload: 'แจ้งโอนสลิป', orders: 'ประวัติคำสั่งซื้อ', order: 'ดูออเดอร์', profile: 'โปรไฟล์', contact: 'ติดต่อร้าน', admin: 'หลังบ้านแบบย่อ', 'admin-portal': 'หน้าแอดมิน' })[k] || k;
 };
 
 /* ---- Helpers ---- */
@@ -143,7 +142,7 @@ Views.login = () => `
   </div>
 </div>`;
 
-/* ---------- Main App Shell ---------- */
+/* ---------- Main App Shell (Airy Top Header + Soft Blush Pill Tabs) ---------- */
 Views.shell = (ui) => {
   const revCount = reviewOrders().length;
   const cancelCount = cancelReqOrders().length;
@@ -156,146 +155,108 @@ Views.shell = (ui) => {
   const alertTotal = revCount + cancelCount + lowCount + chatUnread + msgUnread;
 
   const nav = [
-    { k: 'dash',      ico: ICON.dash,     label: 'ภาพรวมร้านค้า' },
-    { k: 'orders',    ico: ICON.orders,   label: 'จัดการคำสั่งซื้อ',    badge: orderAlert, tone: cancelCount ? 'bad' : 'warn' },
-    { k: 'payments',  ico: ICON.payment,  label: 'ตรวจสอบการชำระเงิน', badge: revCount,   tone: 'warn' },
-    { k: 'products',  ico: ICON.box,      label: 'จัดการสินค้า' },
-    { k: 'stock',     ico: ICON.stock,    label: 'จัดการสต็อก',         badge: lowCount,   tone: 'bad' },
-    { k: 'customers', ico: ICON.users,    label: 'จัดการลูกค้า',        badge: onCount,    tone: 'ok' },
-    { k: 'chat',      ico: ICON.chat,     label: 'แชทกับลูกค้า',        badge: chatUnread, tone: 'bad' },
-    { k: 'reports',   ico: ICON.chart,    label: 'รายงานยอดขาย' },
-    { k: 'logs',      ico: ICON.history,  label: 'ประวัติการทำรายการ' },
-    { k: 'settings',  ico: ICON.settings, label: 'ตั้งค่าร้านค้า',       badge: msgUnread,  tone: 'info' }
+    { k: 'dash',      label: 'ภาพรวม' },
+    { k: 'orders',    label: 'คำสั่งซื้อ',        badge: orderAlert, tone: cancelCount ? 'bad' : 'warn' },
+    { k: 'payments',  label: 'ตรวจสลิป',          badge: revCount,   tone: 'warn' },
+    { k: 'products',  label: 'สินค้า' },
+    { k: 'stock',     label: 'สต็อก',             badge: lowCount,   tone: 'bad' },
+    { k: 'customers', label: `สมาชิก & ออนไลน์ (${onCount})` },
+    { k: 'chat',      label: 'แชทลูกค้า',         badge: chatUnread, tone: 'bad' },
+    { k: 'reports',   label: 'รายงานยอดขาย' },
+    { k: 'logs',      label: 'ประวัติทำรายการ' },
+    { k: 'settings',  label: 'ตั้งค่าร้าน',        badge: msgUnread,  tone: 'info' }
   ];
 
-  const meta = {
-    dash:      ['ภาพรวมร้านค้า',         'จัดการออเดอร์ ดูแลลูกค้า และบริหารร้านได้ในที่เดียว'],
-    orders:    ['จัดการคำสั่งซื้อ',        'ติดตามสถานะจัดส่ง ตรวจสอบออเดอร์ และจัดการคำขอยกเลิก'],
-    payments:  ['ตรวจสอบการชำระเงิน',     'ตรวจสอบหลักฐานการโอนเงินและอนุมัติสลิปจากลูกค้า'],
-    products:  ['จัดการสินค้า',           'เพิ่ม แก้ไขรูปภาพ จำนวนชิ้น ราคา และรายละเอียดสินค้า'],
-    stock:     ['จัดการสต็อกสินค้า',       'ติดตามจำนวนคงเหลือ แจ้งเตือนสินค้าใกล้หมด และประวัติตัดสต็อก'],
-    customers: ['จัดการลูกค้า',           'รายชื่อสมาชิก ผู้ที่กำลังออนไลน์ และประวัติการสั่งซื้อ'],
-    chat:      ['แชทกับลูกค้า',           'ตอบแชทแบบเรียลไทม์พร้อมดูออเดอร์ของลูกค้าในหน้าเดียว'],
-    reports:   ['รายงานยอดขาย',           'สรุปยอดขาย กำไรโดยประมาณ สินค้าขายดี และช่วงเวลายอดนิยม'],
-    logs:      ['ประวัติการทำรายการ',      'บันทึกการทำงานของแอดมินทุกรายการเพื่อความโปร่งใส'],
-    settings:  ['ตั้งค่าร้านค้า',          'ตั้งค่าวันรับสินค้า สิทธิ์แอดมิน และข้อความจากหน้าติดต่อร้าน']
-  };
-  const [title, sub] = meta[ui.tab] || ['Admin Console', ''];
-
   return `
-  <div class="app-shell ${ui.menuOpen ? 'menu-open' : ''}">
-    <div class="side-backdrop" data-act="menu-close"></div>
-    <aside class="sidebar">
-      <div class="side-head">
-        <div class="brand-lock">
-          ${logoSVG()}
-          <div><strong>${SHOP_NAME}</strong><small>ADMIN CONSOLE</small></div>
+  <div class="airy-shell">
+    <header class="site-top">
+      <div class="strip-bar">
+        <div class="wrap strip-in">
+          <span class="strip-live"><i class="dot-live"></i>${State.realtimeOk ? 'เชื่อมต่อข้อมูลสดจาก Supabase Realtime' : 'กำลังเชื่อมต่อฐานข้อมูล...'}</span>
+          <div class="strip-right">
+            <a class="strip-link" href="${STOREFRONT_URL}#/admin">แอดมินแบบย่อ</a>
+            <a class="strip-link" href="${STOREFRONT_URL}" target="_blank" rel="noopener">${ICON.ext} เปิดหน้าร้าน</a>
+            <span class="strip-user hide-sm">${esc(State.admin.email)}</span>
+            <button class="strip-link" data-act="logout">${ICON.logout} ออก</button>
+          </div>
         </div>
-        <button class="icon-btn mobile-close" data-act="menu-close" aria-label="ปิดเมนู">${ICON.x}</button>
       </div>
-      <nav class="side-nav">
-        ${nav.map(n => `<button class="nav-item ${ui.tab === n.k ? 'active' : ''}" data-act="tab" data-k="${n.k}">
-          ${n.ico}<span>${n.label}</span>
-          ${n.badge > 0 ? `<b class="nav-badge ${n.tone}">${n.badge}</b>` : ''}
+
+      <div class="head-bar">
+        <div class="wrap head-in">
+          <button class="brand-lock" data-act="tab" data-k="dash">
+            ${logoSVG()}
+            <div><strong>${SHOP_NAME}</strong><small>ADMIN CONSOLE · แบบเต็ม</small></div>
+          </button>
+
+          <div class="head-actions">
+            <form class="search-box global-search hide-md" id="globalSearchForm">
+              ${ICON.search}
+              <input id="globalSearch" placeholder="ค้นหาเลขออเดอร์, ชื่อลูกค้า..." value="${esc(ui.globalQuery || '')}">
+            </form>
+
+            <div class="notif-wrap">
+              <button class="icon-btn notif-btn ${ui.notifOpen ? 'on' : ''}" data-act="notif-toggle" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">
+                ${ICON.bell}
+                ${alertTotal > 0 ? `<b class="notif-dot">${alertTotal > 99 ? '99+' : alertTotal}</b>` : ''}
+              </button>
+              ${ui.notifOpen ? `<div class="notif-pop card">
+                <div class="notif-head"><strong>การแจ้งเตือน</strong><span class="muted sm">${alerts.length} หัวข้อ</span></div>
+                ${alerts.length ? `<div class="notif-list">${alerts.map(a => `<button class="notif-item" data-act="${a.act}" ${a.k ? `data-k="${a.k}"` : ''}>
+                  <span class="ni-ico ${a.tone}">${a.ico}</span>
+                  <div><b>${esc(a.title)}</b><small class="muted">${esc(a.sub)}</small></div>
+                </button>`).join('')}</div>` : '<p class="empty-sm">ทุกอย่างเรียบร้อย ไม่มีรายการแจ้งเตือน</p>'}
+              </div>` : ''}
+            </div>
+
+            <button class="icon-btn" data-act="refresh" title="รีเฟรชข้อมูลล่าสุด" aria-label="รีเฟรช">${ICON.refresh}</button>
+            <button class="btn btn-primary btn-sm hide-sm" data-act="prod-new" ${Api.can('can_manage_products') ? '' : 'disabled'}>${ICON.plus} เพิ่มสินค้า</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main-body">
+      <nav class="tab-pills" aria-label="เมนูผู้ดูแลร้าน">
+        ${nav.map(n => `<button class="tab-pill ${ui.tab === n.k ? 'active' : ''}" data-act="tab" data-k="${n.k}">
+          <span>${n.label}</span>
+          ${n.badge > 0 ? `<b class="tp-badge ${n.tone}">${n.badge}</b>` : ''}
         </button>`).join('')}
       </nav>
-      <div class="side-foot">
-        <a class="side-link" href="${STOREFRONT_URL}" target="_blank" rel="noopener">${ICON.ext}<span>เปิดดูหน้าร้านลูกค้า</span></a>
-        <div class="admin-me">
-          <div><b>${esc(State.admin.name)}</b><small>${esc(State.admin.email)}</small></div>
-          <button class="icon-btn" data-act="logout" title="ออกจากระบบ" aria-label="ออกจากระบบ">${ICON.logout}</button>
-        </div>
-      </div>
-    </aside>
 
-    <div class="main-col">
-      <header class="topbar">
-        <div class="top-left">
-          <button class="icon-btn burger-btn" data-act="menu-toggle" aria-label="เปิดเมนู">${ICON.menu}</button>
-          <div class="top-title">
-            <div class="top-title-row">
-              <h1>${title}</h1>
-              <span class="live-pill ${State.realtimeOk ? 'on' : ''}" title="${State.realtimeOk ? 'เชื่อมต่อ Realtime แล้ว' : 'กำลังเชื่อมต่อ'}"><i class="dot-live"></i>${State.realtimeOk ? 'สด' : '...'}</span>
-            </div>
-            <p class="top-sub hide-sm">${sub}</p>
-          </div>
-        </div>
-        <div class="top-right">
-          <form class="search-box global-search hide-md" id="globalSearchForm">
-            ${ICON.search}
-            <input id="globalSearch" placeholder="ค้นหาเลขออเดอร์, ชื่อลูกค้า..." value="${esc(ui.globalQuery || '')}">
-          </form>
-          <div class="notif-wrap">
-            <button class="icon-btn notif-btn ${ui.notifOpen ? 'on' : ''}" data-act="notif-toggle" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">
-              ${ICON.bell}
-              ${alertTotal > 0 ? `<b class="notif-dot">${alertTotal > 99 ? '99+' : alertTotal}</b>` : ''}
-            </button>
-            ${ui.notifOpen ? `<div class="notif-pop card">
-              <div class="notif-head"><strong>การแจ้งเตือน</strong><span class="muted sm">${alerts.length} หัวข้อ</span></div>
-              ${alerts.length ? `<div class="notif-list">${alerts.map(a => `<button class="notif-item" data-act="${a.act}" ${a.k ? `data-k="${a.k}"` : ''}>
-                <span class="ni-ico ${a.tone}">${a.ico}</span>
-                <div><b>${esc(a.title)}</b><small class="muted">${esc(a.sub)}</small></div>
-              </button>`).join('')}</div>` : '<p class="empty-sm">ทุกอย่างเรียบร้อย ไม่มีรายการแจ้งเตือน</p>'}
-            </div>` : ''}
-          </div>
-          <button class="icon-btn" data-act="refresh" title="รีเฟรชข้อมูลล่าสุด" aria-label="รีเฟรช">${ICON.refresh}</button>
-          <button class="admin-chip hide-sm" data-act="tab" data-k="settings" title="${esc(State.admin.email)}">
-            <span class="ac-av">${esc((State.admin.name || 'A').charAt(0).toUpperCase())}</span>
-            <span>${esc(Api.myPerms().display_name || State.admin.name.split(' ')[0] || 'Admin')}</span>
-          </button>
-        </div>
-      </header>
-
-      <main class="content">
+      <div class="tab-panel">
         ${Views[ui.tab](ui)}
-      </main>
-    </div>
+      </div>
+    </main>
   </div>`;
 };
 
-/* ---------- 1. Dashboard (ภาพรวมร้านค้า) ---------- */
+/* ---------- 1. Dashboard (ภาพรวม · โปร่ง อ่านง่าย เหมือนตัวอย่าง) ---------- */
 Views.dash = (ui) => {
   const os = State.orders;
-  const todayIso = Api.isoDate(new Date());
-  const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
-  const yestIso = Api.isoDate(yestDate);
-
-  const isDay = (o, iso) => o.created_at && Api.isoDate(new Date(o.created_at)) === iso;
-  const todayOrders = os.filter(o => isDay(o, todayIso));
-  const todaySales = todayOrders.filter(isPaidOrder).reduce((n, o) => n + Number(o.total || 0), 0);
-  const yestSales = os.filter(o => isDay(o, yestIso) && isPaidOrder(o)).reduce((n, o) => n + Number(o.total || 0), 0);
-  const totalSales = os.filter(isPaidOrder).reduce((n, o) => n + Number(o.total || 0), 0);
-  const salesDelta = yestSales > 0 ? Math.round(((todaySales - yestSales) / yestSales) * 100) : null;
-
   const revList = reviewOrders();
+  const pendingCount = os.filter(o => o.status === 'pending').length;
+  const prepCount = os.filter(o => ['paid', 'preparing', 'packed', 'shipping'].includes(o.status)).length;
   const cancelList = cancelReqOrders();
+  const confirmedRev = os.filter(isPaidOrder).reduce((n, o) => n + Number(o.total || 0), 0);
   const lowList = lowStockProducts();
-  const activeProds = State.products.filter(p => p.active).length;
 
-  // Slip preview index on right card
+  // Best-selling products
+  const soldMap = {};
+  os.filter(o => o.status !== 'cancelled').forEach(o => (o.order_items || []).forEach(i => {
+    soldMap[i.name] = (soldMap[i.name] || 0) + Number(i.qty || 0);
+  }));
+  const topList = Object.entries(soldMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxTop = topList[0]?.[1] || 1;
+
+  // Slip spotlight
   const slipIdx = Math.min(ui.dashSlipIdx || 0, Math.max(0, revList.length - 1));
   const slipOrder = revList[slipIdx] || null;
   const slipCust = slipOrder ? customerOf(slipOrder.user_id) : null;
   const slipUrl = slipOrder?.slip_path ? State.slipUrls[slipOrder.slip_path] : '';
   const slipMatch = slipOrder && slipOrder.slip_amount != null && Math.abs(Number(slipOrder.slip_amount) - Number(slipOrder.total)) < 0.01;
 
-  // Best-selling product
-  const soldMap = {};
-  os.filter(o => o.status !== 'cancelled').forEach(o => (o.order_items || []).forEach(i => {
-    const key = i.product_id || i.name;
-    if (!soldMap[key]) soldMap[key] = { id: i.product_id, name: i.name, qty: 0, rev: 0 };
-    soldMap[key].qty += Number(i.qty || 0);
-    soldMap[key].rev += Number(i.price || 0) * Number(i.qty || 0);
-  }));
-  const topList = Object.values(soldMap).sort((a, b) => b.qty - a.qty);
-  const top1 = topList[0] || null;
-  const top1Prod = top1 ? State.products.find(p => p.id === top1.id || p.name === top1.name) : null;
-
-  // Latest customer (non-admin)
-  const latestCust = State.customers.find(c => !ALLOWED_ADMINS.includes((c.email || '').toLowerCase())) || State.customers[0] || null;
-  const latestCustOrders = latestCust ? os.filter(o => o.user_id === latestCust.id).length : 0;
-
-  // Latest customer chat thread
+  // Latest chat thread
   const custChats = State.chats.filter(c => c.customer_id !== State.admin.id);
   const lastChatMsg = custChats[custChats.length - 1] || null;
   const lastChatUid = lastChatMsg?.customer_id || null;
@@ -308,53 +269,67 @@ Views.dash = (ui) => {
     <button class="btn btn-sm btn-ghost" data-act="go-cancels">ตรวจสอบคำขอยกเลิก</button>
   </div>` : ''}
 
-  <section class="kpi-row">
-    <div class="kpi-card">
-      <div class="kpi-ico cocoa">${ICON.trend}</div>
-      <div class="kpi-body">
-        <small>ยอดขายวันนี้</small>
-        <b>${baht(todaySales)}</b>
-        <span class="${salesDelta !== null && salesDelta < 0 ? 'bad-txt' : 'ok-txt'}">${salesDelta !== null ? `${salesDelta >= 0 ? '+' : ''}${salesDelta}% เทียบเมื่อวาน` : `ยอดขายรวม ${baht(totalSales)}`}</span>
-      </div>
-    </div>
-
-    <button class="kpi-card clickable" data-act="tab" data-k="orders">
-      <div class="kpi-ico info">${ICON.orders}</div>
-      <div class="kpi-body">
-        <small>ออเดอร์ใหม่วันนี้</small>
-        <b>${todayOrders.length} <em>รายการ</em></b>
-        <span>ทั้งหมด ${os.length} ออเดอร์</span>
-      </div>
+  <section class="stat-grid">
+    <button class="stat ok clickable" data-act="tab" data-k="customers">
+      <b><i class="dot-live"></i>${onlineList().length}</b>
+      <span>ล็อกอินออนไลน์ตอนนี้</span>
     </button>
-
-    <button class="kpi-card clickable" data-act="tab" data-k="payments">
-      <div class="kpi-ico warn">${ICON.payment}</div>
-      <div class="kpi-body">
-        <small>รอตรวจสอบสลิป</small>
-        <b>${revList.length} <em>รายการ</em></b>
-        <span class="${revList.length ? 'warn-txt' : ''}">${revList.length ? 'คลิกเพื่อตรวจสลิป' : 'ตรวจสอบครบแล้ว'}</span>
-      </div>
+    <button class="stat clickable" data-act="tab" data-k="customers">
+      <b>${State.customers.length}</b>
+      <span>สมาชิกทั้งหมด</span>
     </button>
-
-    <button class="kpi-card clickable" data-act="tab" data-k="stock">
-      <div class="kpi-ico soft">${ICON.box}</div>
-      <div class="kpi-body">
-        <small>สินค้าทั้งหมด</small>
-        <b>${State.products.length} <em>รายการ</em></b>
-        <span class="${lowList.length ? 'bad-txt' : 'ok-txt'}">${lowList.length ? `สต็อกใกล้หมด ${lowList.length} รายการ` : `เปิดขาย ${activeProds} รายการ`}</span>
-      </div>
+    <button class="stat warn clickable" data-act="tab" data-k="payments">
+      <b>${revList.length + pendingCount}</b>
+      <span>รอตรวจสลิป (${revList.length}) / รอชำระ (${pendingCount})</span>
+    </button>
+    <button class="stat ok clickable" data-act="tab" data-k="orders">
+      <b>${prepCount}</b>
+      <span>กำลังเตรียม / จัดส่ง</span>
+    </button>
+    <button class="stat wide clickable" data-act="tab" data-k="reports">
+      <b>${money(confirmedRev)}</b>
+      <span>รายได้ที่ยืนยันแล้ว</span>
     </button>
   </section>
 
-  <section class="dash-mid mt">
-    <div class="card pad-m">
+  <section class="grid2 mt">
+    <div class="card pad">
       <div class="sec-head">
-        <div class="sec-title">${ICON.orders}<h2>คำสั่งซื้อล่าสุด</h2></div>
+        <h2>สินค้าขายดี</h2>
+        <button class="link-btn" data-act="tab" data-k="reports">ดูรายงานทั้งหมด ${ICON.chevR}</button>
+      </div>
+      <div class="mt-s">
+        ${topList.length ? topList.map(([name, qty]) => `<div class="hbar">
+          <span class="hbar-name">${esc(name)}</span>
+          <div class="hbar-track"><i style="width:${Math.max(10, Math.round((qty / maxTop) * 100))}%"></i></div>
+          <b class="hbar-num">${qty}</b>
+        </div>`).join('') : '<p class="empty-sm">ยังไม่มีข้อมูลยอดขาย</p>'}
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="sec-head">
+        <h2>สต็อกใกล้หมด</h2>
+        <button class="link-btn" data-act="tab" data-k="stock">จัดการสต็อก ${ICON.chevR}</button>
+      </div>
+      <div class="mt-s">
+        ${lowList.length ? lowList.slice(0, 6).map(p => `<div class="low-line">
+          <span>${esc(p.name)}</span>
+          <b class="${p.stock <= 0 ? 'bad-txt' : 'warn-txt'}">${p.stock <= 0 ? 'สินค้าหมด' : `เหลือ ${p.stock}`}</b>
+        </div>`).join('') : '<p class="empty-sm">สต็อกปกติทุกรายการ</p>'}
+      </div>
+    </div>
+  </section>
+
+  <section class="dash-work mt">
+    <div class="card pad">
+      <div class="sec-head">
+        <h2>คำสั่งซื้อล่าสุด</h2>
         <button class="link-btn" data-act="tab" data-k="orders">ดูทั้งหมด ${ICON.chevR}</button>
       </div>
       <div class="table-wrap mt-s">
         <table class="table compact">
-          <thead><tr><th>เลขที่ออเดอร์</th><th>ลูกค้า</th><th>วันที่สั่งซื้อ</th><th>ยอดชำระ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <thead><tr><th>ออเดอร์</th><th>ลูกค้า</th><th>วันที่สั่ง</th><th>ยอดชำระ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
           <tbody>
             ${os.length ? os.slice(0, 6).map(o => {
               const st = STATUS[o.status] || { short: o.status, tone: '' };
@@ -362,14 +337,11 @@ Views.dash = (ui) => {
               const needsAct = o.status === 'review' || o.status === 'cancel_requested';
               return `<tr>
                 <td><strong class="ord-id">${o.id}</strong></td>
-                <td>
-                  <div class="t-cust"><b>${esc(o.customer_name)}</b>
-                  <small class="muted">${esc(c?.email || '')}${c?.email && o.phone ? ' · ' : ''}${esc(o.phone || '')}</small></div>
-                </td>
-                <td class="nowrap">${fmtDT(o.created_at)}</td>
+                <td><div class="t-cust"><b>${esc(o.customer_name)}</b><small class="muted">${esc(c?.email || o.phone || '—')}</small></div></td>
+                <td class="nowrap muted sm">${fmtDT(o.created_at)}</td>
                 <td class="nowrap"><b>${baht(o.total)}</b></td>
                 <td><span class="badge ${st.tone}">${st.short}</span></td>
-                <td><button class="btn btn-sm ${needsAct ? 'btn-primary' : 'btn-ghost'}" data-act="open-order" data-id="${o.id}">${needsAct ? 'ตรวจสอบ' : 'ดูรายละเอียด'}</button></td>
+                <td><button class="btn btn-sm ${needsAct ? 'btn-primary' : 'btn-ghost'}" data-act="open-order" data-id="${o.id}">${needsAct ? 'ตรวจสอบ' : 'ดู'}</button></td>
               </tr>`;
             }).join('') : '<tr><td colspan="6" class="empty-sm">ยังไม่มีคำสั่งซื้อ</td></tr>'}
           </tbody>
@@ -377,15 +349,14 @@ Views.dash = (ui) => {
       </div>
     </div>
 
-    <div class="card pad-m slip-spotlight">
+    <div class="card pad">
       <div class="sec-head">
-        <div class="sec-title">${ICON.payment}<h2>รอตรวจสอบการชำระเงิน</h2></div>
-        <button class="link-btn" data-act="tab" data-k="payments">ดูทั้งหมด ${ICON.chevR}</button>
+        <h2>รอตรวจสอบสลิป</h2>
+        <button class="link-btn" data-act="tab" data-k="payments">คิวตรวจสลิป ${ICON.chevR}</button>
       </div>
-
       ${slipOrder ? `
-        ${revList.length > 1 ? `<div class="slip-pager">
-          <span class="muted sm">รายการที่ ${slipIdx + 1} จาก ${revList.length}</span>
+        ${revList.length > 1 ? `<div class="slip-pager mt-s">
+          <span class="muted sm">ใบที่ ${slipIdx + 1} จาก ${revList.length}</span>
           <div class="row-gap">
             <button class="icon-btn xs" data-act="dash-slip-prev" aria-label="ก่อนหน้า">${ICON.chevL}</button>
             <button class="icon-btn xs" data-act="dash-slip-next" aria-label="ถัดไป">${ICON.chevR}</button>
@@ -393,15 +364,12 @@ Views.dash = (ui) => {
         </div>` : ''}
         <div class="spot-grid mt-s">
           <div class="spot-img-box">
-            ${slipUrl
-              ? `<img src="${slipUrl}" alt="สลิป ${slipOrder.id}" data-act="zoom-img" data-src="${slipUrl}" title="คลิกเพื่อขยายเต็มจอ">`
-              : '<div class="slip-loading">กำลังโหลดสลิป...</div>'}
+            ${slipUrl ? `<img src="${slipUrl}" alt="สลิป ${slipOrder.id}" data-act="zoom-img" data-src="${slipUrl}" title="คลิกเพื่อขยาย">` : '<div class="slip-loading">กำลังโหลดสลิป...</div>'}
           </div>
           <div class="spot-info">
-            <div class="spot-oid">เลขที่ออเดอร์: <b>${slipOrder.id}</b></div>
+            <strong class="ord-id">${slipOrder.id}</strong>
             <div class="spot-name">${esc(slipOrder.customer_name)}</div>
-            <div class="spot-meta">${ICON.phone}<span>${esc(slipOrder.phone || '—')}</span></div>
-            <div class="spot-meta">${ICON.mail}<span>${esc(slipCust?.email || '—')}</span></div>
+            <small class="muted">${esc(slipOrder.phone || '—')} · ${esc(slipCust?.email || '—')}</small>
             <div class="spot-amt">
               <div><small class="muted">ยอดออเดอร์</small><b>${baht(slipOrder.total)}</b></div>
               <div><small class="muted">ยอดที่แจ้ง</small><b>${baht(slipOrder.slip_amount)}</b></div>
@@ -416,68 +384,26 @@ Views.dash = (ui) => {
       ` : `<div class="empty-box">
         <div class="eb-ico">${ICON.check}</div>
         <b>ไม่มีสลิปรอตรวจสอบ</b>
-        <p class="muted sm">สลิปทั้งหมดได้รับการตรวจสอบเรียบร้อยแล้ว</p>
+        <p class="muted sm">ตรวจสอบครบทุกรายการแล้ว</p>
       </div>`}
     </div>
   </section>
 
-  <section class="dash-bot mt">
-    <div class="card pad-m">
-      <div class="sec-head">
-        <div class="sec-title">${ICON.chart}<h3>สินค้าขายดีประจำร้าน</h3></div>
-        <button class="link-btn" data-act="tab" data-k="reports">ดูทั้งหมด ${ICON.chevR}</button>
-      </div>
-      ${top1 ? `<div class="best-box mt-s">
-        <div class="best-thumb">
-          ${top1Prod?.image_url ? `<img src="${esc(top1Prod.image_url)}" alt="${esc(top1.name)}">` : `<div class="best-fallback">${ICON.box}</div>`}
-        </div>
-        <div class="best-info">
-          <b>${esc(top1.name)}</b>
-          <p class="muted sm">ยอดขาย <strong>${top1.qty.toLocaleString('th-TH')}</strong> รายการ · ${baht(top1.rev)}</p>
-          <span class="badge warn">ขายดีอันดับ 1</span>
-        </div>
-      </div>` : '<p class="empty-sm">ยังไม่มีข้อมูลยอดขาย</p>'}
+  ${lastChatPair.length ? `<section class="card pad mt">
+    <div class="sec-head">
+      <h2>แชทล่าสุดจากลูกค้า · ${esc(lastChatCust ? `${lastChatCust.first_name} ${lastChatCust.last_name}` : 'ลูกค้า')}</h2>
+      <button class="btn btn-soft btn-sm" data-act="chat-open" data-uid="${lastChatUid}">${ICON.chat} เปิดแชทตอบกลับ</button>
     </div>
-
-    <div class="card pad-m">
-      <div class="sec-head">
-        <div class="sec-title">${ICON.users}<h3>ข้อมูลลูกค้าล่าสุด</h3></div>
-        <button class="link-btn" data-act="tab" data-k="customers">ดูทั้งหมด ${ICON.chevR}</button>
-      </div>
-      ${latestCust ? `<div class="cust-mini mt-s">
-        <div class="cm-left">
-          <div class="cm-av">${esc((latestCust.first_name || 'C').charAt(0))}</div>
-          <div class="cm-det">
-            <b>${esc(latestCust.first_name)} ${esc(latestCust.last_name)}</b>
-            <small class="muted">${esc(latestCust.email || '—')}</small>
-            <small class="muted">${esc(latestCust.phone || '—')}</small>
-          </div>
-        </div>
-        <div class="cm-stat">
-          <small class="muted">ออเดอร์ทั้งหมด</small>
-          <b>${latestCustOrders} ครั้ง</b>
-        </div>
-      </div>` : '<p class="empty-sm">ยังไม่มีข้อมูลลูกค้า</p>'}
+    <div class="chat-mini mt-s">
+      ${lastChatPair.map(m => `<div class="mini-bub ${m.sender_role === 'admin' ? 'me' : 'them'}">
+        <span><b>${m.sender_role === 'admin' ? 'ร้าน: ' : 'ลูกค้า: '}</b>${esc(m.body)}</span>
+        <small>${fmtDT(m.created_at)}</small>
+      </div>`).join('')}
     </div>
-
-    <div class="card pad-m">
-      <div class="sec-head">
-        <div class="sec-title">${ICON.chat}<h3>แชทจากลูกค้า</h3></div>
-        <button class="link-btn" data-act="tab" data-k="chat">ดูทั้งหมด ${ICON.chevR}</button>
-      </div>
-      ${lastChatPair.length ? `<div class="chat-mini mt-s">
-        <div class="cm-who"><b>${esc(lastChatCust ? `${lastChatCust.first_name} ${lastChatCust.last_name}` : 'ลูกค้า')}</b>
-          <button class="link-btn sm" data-act="chat-open" data-uid="${lastChatUid}">ตอบแชท</button>
-        </div>
-        ${lastChatPair.map(m => `<div class="mini-bub ${m.sender_role === 'admin' ? 'me' : 'them'}">
-          <span>${esc(m.body)}</span><small>${new Date(m.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.</small>
-        </div>`).join('')}
-      </div>` : '<p class="empty-sm">ยังไม่มีข้อความแชทจากลูกค้า</p>'}
-    </div>
-  </section>`;
+  </section>` : ''}`;
 };
 
-/* ---------- 2. Orders & Shipment Tracking (จัดการคำสั่งซื้อ) ---------- */
+/* ---------- 2. Orders & Shipment Tracking (คำสั่งซื้อ) ---------- */
 Views.orders = (ui) => {
   const q = (ui.orderQuery || '').trim().toLowerCase();
   let list = State.orders;
@@ -548,7 +474,7 @@ Views.orders = (ui) => {
             <div class="oh-sub">สั่งเมื่อ ${fmtDT(o.created_at)} · รับสินค้า: ${fmtDate(o.pickup_date)} ${pickupTime} · ${(o.order_items || []).reduce((n, i) => n + i.qty, 0)} รายการ</div>
           </div>
           <div class="oh-right">
-            <b class="oh-total">${baht(o.total)}</b>
+            <b class="oh-total">${money(o.total)}</b>
             <span class="oh-chev">${open ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด / จัดการ'}</span>
           </div>
         </div>
@@ -581,7 +507,7 @@ Views.orders = (ui) => {
               }).join('')}
             </div>
             <form class="track-note-form" data-track-form="${o.id}">
-              <input name="tracking_note" value="${esc(o.tracking_note || '')}" placeholder="บันทึกเลขพัสดุ / ชื่อขนส่ง / หมายเหตุการจัดส่ง (ลูกค้าจะเห็นในหน้าติดตามออเดอร์)..." ${canManage ? '' : 'disabled'}>
+              <input name="tracking_note" value="${esc(o.tracking_note || '')}" placeholder="บันทึกเลขพัสดุ / ชื่อขนส่ง / หมายเหตุการจัดส่ง..." ${canManage ? '' : 'disabled'}>
               <button class="btn btn-soft btn-sm" type="submit" ${canManage ? '' : 'disabled'}>บันทึกข้อมูลจัดส่ง</button>
             </form>
           </div>` : ''}
@@ -634,7 +560,7 @@ Views.orders = (ui) => {
   </div>`;
 };
 
-/* ---------- 3. Payment Slip Review Queue (ตรวจสอบการชำระเงิน) ---------- */
+/* ---------- 3. Payment Slip Review Queue (ตรวจสลิป) ---------- */
 Views.payments = (ui) => {
   const mode = ui.payTab || 'pending';
   const pending = reviewOrders();
@@ -687,7 +613,7 @@ Views.payments = (ui) => {
   }).join('')}</div>` : `<div class="card pad empty">${mode === 'pending' ? 'ไม่มีสลิปรอตรวจสอบในขณะนี้' : 'ยังไม่มีประวัติการตรวจสลิป'}</div>`}`;
 };
 
-/* ---------- 4. Products CRUD (จัดการสินค้า) ---------- */
+/* ---------- 4. Products CRUD (สินค้า) ---------- */
 Views.products = (ui) => {
   const q = (ui.prodQuery || '').trim().toLowerCase();
   let list = State.products;
@@ -739,7 +665,7 @@ Views.products = (ui) => {
   </div>`;
 };
 
-/* ---------- 5. Stock & Inventory Logs (จัดการสต็อก) ---------- */
+/* ---------- 5. Stock & Inventory Logs (สต็อก) ---------- */
 Views.stock = (ui) => {
   const q = (ui.stockQuery || '').trim().toLowerCase();
   const outList = State.products.filter(p => p.stock <= 0);
@@ -753,19 +679,15 @@ Views.stock = (ui) => {
   if (q) prods = prods.filter(p => `${p.id} ${p.name} ${p.flavor}`.toLowerCase().includes(q));
 
   return `
-  <section class="kpi-row">
-    <div class="kpi-card"><div class="kpi-ico cocoa">${ICON.box}</div><div class="kpi-body"><small>สินค้าทั้งหมด</small><b>${State.products.length}</b><span>รายการในระบบ</span></div></div>
-    <div class="kpi-card"><div class="kpi-ico ok">${ICON.check}</div><div class="kpi-body"><small>สต็อกปกติ</small><b>${okList.length}</b><span>พร้อมจำหน่าย</span></div></div>
-    <button class="kpi-card clickable" data-act="stock-filter" data-k="low"><div class="kpi-ico warn">${ICON.alert}</div><div class="kpi-body"><small>สต็อกใกล้หมด</small><b>${lowOnly.length}</b><span>ถึงเกณฑ์แจ้งเตือน</span></div></button>
-    <button class="kpi-card clickable" data-act="stock-filter" data-k="out"><div class="kpi-ico bad">${ICON.x}</div><div class="kpi-body"><small>สินค้าหมด</small><b>${outList.length}</b><span>ไม่สามารถสั่งซื้อได้</span></div></button>
+  <section class="stat-grid four">
+    <div class="stat"><b>${State.products.length}</b><span>สินค้าทั้งหมด</span></div>
+    <div class="stat ok"><b>${okList.length}</b><span>สต็อกปกติ</span></div>
+    <button class="stat warn clickable" data-act="stock-filter" data-k="low"><b>${lowOnly.length}</b><span>สต็อกใกล้หมด</span></button>
+    <button class="stat bad clickable" data-act="stock-filter" data-k="out"><b>${outList.length}</b><span>สินค้าหมด</span></button>
   </section>
 
-  ${(lowOnly.length + outList.length) ? `<div class="alert-strip warn mt">
-    <div class="row-gap">${ICON.alert}<span>ระบบตัดสต็อกอัตโนมัติเมื่อลูกค้าสั่งซื้อ และคืนสต็อกเมื่อยกเลิก · ตอนนี้มีสินค้าใกล้หมด/หมด <b>${lowOnly.length + outList.length} รายการ</b></span></div>
-  </div>` : ''}
-
   <section class="card mt">
-    <div class="pad-m toolbar" style="margin-bottom:0">
+    <div class="pad toolbar" style="margin-bottom:0">
       <div class="pills">
         <button class="pill ${(ui.stockFilter || 'all') === 'all' ? 'on' : ''}" data-act="stock-filter" data-k="all">ทั้งหมด <b>${State.products.length}</b></button>
         <button class="pill ${ui.stockFilter === 'low' ? 'on' : ''}" data-act="stock-filter" data-k="low">ใกล้หมด/หมด <b>${lowOnly.length + outList.length}</b></button>
@@ -810,13 +732,13 @@ Views.stock = (ui) => {
   </section>
 
   <section class="card mt">
-    <div class="pad-m" style="padding-bottom:10px">
+    <div class="pad" style="padding-bottom:10px">
       <h3>ประวัติการตัด / เติมสต็อกล่าสุด (${State.inventoryLogs.length})</h3>
-      <p class="muted sm">บันทึกอัตโนมัติทุกครั้งที่มีการสั่งซื้อ ยกเลิกออเดอร์ หรือแอดมินปรับยอดสต็อก</p>
+      <p class="muted sm">ตัดสต็อกอัตโนมัติทุกครั้งที่มีการสั่งซื้อ และคืนสต็อกเมื่อยกเลิกออเดอร์</p>
     </div>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>วัน-เวลา</th><th>สินค้า</th><th>เปลี่ยนแปลง</th><th>คงเหลือหลังปรับ</th><th>ประเภท</th><th>รายละเอียด / ออเดอร์</th><th>ผู้ดำเนินการ</th></tr></thead>
+        <thead><tr><th>วัน-เวลา</th><th>สินค้า</th><th>เปลี่ยนแปลง</th><th>คงเหลือ</th><th>ประเภท</th><th>รายละเอียด / ออเดอร์</th><th>ผู้ดำเนินการ</th></tr></thead>
         <tbody>
           ${State.inventoryLogs.length ? State.inventoryLogs.slice(0, 40).map(l => {
             const rm = STOCK_REASONS[l.reason] || { label: l.reason, tone: '' };
@@ -837,7 +759,7 @@ Views.stock = (ui) => {
   </section>`;
 };
 
-/* ---------- 6. Customers & Online Visitors (จัดการลูกค้า) ---------- */
+/* ---------- 6. Customers & Online Visitors (สมาชิก & ออนไลน์) ---------- */
 Views.customers = (ui) => {
   const q = (ui.custQuery || '').trim().toLowerCase();
   const online = onlineList();
@@ -845,9 +767,9 @@ Views.customers = (ui) => {
   if (q) list = list.filter(c => `${c.first_name} ${c.last_name} ${c.email || ''} ${c.phone || ''}`.toLowerCase().includes(q));
 
   return `
-  <section class="card pad-m">
+  <section class="card pad">
     <div class="row-between">
-      <div><h3><i class="dot-live"></i> ผู้ที่กำลังเข้าใช้งานหน้าร้านตอนนี้ (${online.length} คน)</h3><p class="muted sm">อัปเดตอัตโนมัติแบบเรียลไทม์ผ่าน Supabase Presence</p></div>
+      <div><h3><i class="dot-live"></i> กำลังล็อกอินใช้งานอยู่ตอนนี้ (${online.length} คน)</h3><p class="muted sm">อัปเดตสดแบบ Realtime ผ่าน Supabase Presence</p></div>
     </div>
     ${online.length ? `<div class="online-grid mt-s">${online.map(u => `<div class="online-card">
       <i class="dot-live"></i>
@@ -858,8 +780,8 @@ Views.customers = (ui) => {
   </section>
 
   <section class="card mt">
-    <div class="pad-m toolbar" style="margin-bottom:0">
-      <div><h3>รายชื่อลูกค้าทั้งหมด (${list.length} คน)</h3><p class="muted sm">แสดงชื่อ อีเมล เบอร์โทร ที่อยู่ และยอดสั่งซื้อสะสม</p></div>
+    <div class="pad toolbar" style="margin-bottom:0">
+      <div><h3>สมาชิกทั้งหมดในระบบ (${list.length} คน)</h3><p class="muted sm">แสดงชื่อ อีเมล เบอร์โทร ที่อยู่ และยอดสั่งซื้อสะสม</p></div>
       <div class="search-box">${ICON.search}<input id="custSearch" placeholder="ค้นหาชื่อ อีเมล เบอร์โทร..." value="${esc(ui.custQuery || '')}"></div>
     </div>
     <div class="table-wrap">
@@ -877,7 +799,7 @@ Views.customers = (ui) => {
               <td><b>${esc(c.first_name)} ${esc(c.last_name)}</b><br><small class="muted">ที่อยู่ ${cAddrs.length} แห่ง · สมัคร ${fmtDT(c.created_at)}</small></td>
               <td>${esc(c.email || '—')}</td>
               <td>${esc(c.phone || '—')}</td>
-              <td><b>${cOrders.length} ออเดอร์</b><br><small class="muted">${baht(spent)}</small></td>
+              <td><b>${cOrders.length} ออเดอร์</b><br><small class="muted">${money(spent)}</small></td>
               <td>${fmtDT(c.last_login_at)}<br><small class="muted">ล่าสุด: ${fmtDT(c.last_seen)}</small></td>
               <td>
                 <div class="row-gap">
@@ -893,7 +815,7 @@ Views.customers = (ui) => {
   </section>`;
 };
 
-/* ---------- 7. Live Chat Linked with Customer Orders (แชทกับลูกค้า) ---------- */
+/* ---------- 7. Live Chat Linked with Customer Orders (แชทลูกค้า) ---------- */
 Views.chat = (ui) => {
   const q = (ui.chatQuery || '').trim().toLowerCase();
   const customers = State.customers.filter(c => c.id !== State.admin.id);
@@ -925,7 +847,7 @@ Views.chat = (ui) => {
             <div class="row-between"><b>${esc(t.c.first_name)} ${esc(t.c.last_name)}</b><small class="muted">${t.last ? fmtDT(t.last.created_at) : ''}</small></div>
             <p class="ci-prev">${t.last ? `${t.last.sender_role === 'admin' ? 'ร้าน: ' : ''}${esc(t.last.body)}` : esc(t.c.email || t.c.phone || 'เริ่มบทสนทนาใหม่')}</p>
           </div>
-          ${t.unread ? `<b class="nav-badge bad">${t.unread}</b>` : ''}
+          ${t.unread ? `<b class="tp-badge bad">${t.unread}</b>` : ''}
         </button>`).join('') : '<p class="empty-sm">ยังไม่มีลูกค้าในระบบ</p>'}
       </div>
     </aside>
@@ -967,7 +889,7 @@ Views.chat = (ui) => {
       ${active ? `
         <div class="cop-head">
           <h3>ออเดอร์ของลูกค้า (${activeOrders.length})</h3>
-          <small class="muted">ยอดซื้อสะสม ${baht(activeSpent)}</small>
+          <small class="muted">ยอดซื้อสะสม ${money(activeSpent)}</small>
         </div>
         <div class="cop-list">
           ${activeOrders.length ? activeOrders.map(o => {
@@ -1013,24 +935,18 @@ Views.reports = (ui) => {
   const rev = confirmed.reduce((n, o) => n + Number(o.total || 0), 0);
   const aov = confirmed.length ? Math.round(rev / confirmed.length) : 0;
 
-  // Estimated profit using products.cost_price when set, else 50% margin fallback
   let hasRealCost = false;
   let estProfit = 0;
   confirmed.forEach(o => {
     let orderCost = 0;
     (o.order_items || []).forEach(i => {
       const p = State.products.find(x => x.id === i.product_id);
-      if (p && p.cost_price > 0) {
-        hasRealCost = true;
-        orderCost += p.cost_price * i.qty;
-      } else {
-        orderCost += Math.round(i.price * 0.5) * i.qty;
-      }
+      if (p && p.cost_price > 0) { hasRealCost = true; orderCost += p.cost_price * i.qty; }
+      else orderCost += Math.round(i.price * 0.5) * i.qty;
     });
     estProfit += Math.max(0, Number(o.total || 0) - orderCost);
   });
 
-  // Build chart buckets
   const buckets = [];
   if (period === 'daily') {
     for (let i = 6; i >= 0; i--) {
@@ -1056,7 +972,6 @@ Views.reports = (ui) => {
   }
   const maxVal = Math.max(1, ...buckets.map(b => b.val));
 
-  // Best-selling products
   const prodStats = {};
   confirmed.forEach(o => (o.order_items || []).forEach(i => {
     if (!prodStats[i.name]) prodStats[i.name] = { name: i.name, qty: 0, rev: 0 };
@@ -1066,7 +981,6 @@ Views.reports = (ui) => {
   const topProds = Object.values(prodStats).sort((a, b) => b.qty - a.qty).slice(0, 8);
   const maxQty = topProds[0]?.qty || 1;
 
-  // Peak ordering hours (6 slots)
   const slots = [
     { label: '06:00 – 09:00', min: 6, max: 9, count: 0 },
     { label: '09:00 – 12:00', min: 9, max: 12, count: 0 },
@@ -1091,17 +1005,16 @@ Views.reports = (ui) => {
     </div>
   </div>
 
-  <section class="kpi-row">
-    <div class="kpi-card"><div class="kpi-ico cocoa">${ICON.trend}</div><div class="kpi-body"><small>ยอดขายรวม</small><b>${baht(rev)}</b><span>จากออเดอร์ที่ชำระแล้ว</span></div></div>
-    <div class="kpi-card"><div class="kpi-ico info">${ICON.orders}</div><div class="kpi-body"><small>ออเดอร์ที่ยืนยันแล้ว</small><b>${confirmed.length}</b><span>จากทั้งหมด ${inRange.length} ออเดอร์</span></div></div>
-    <div class="kpi-card"><div class="kpi-ico ok">${ICON.chart}</div><div class="kpi-body"><small>กำไรโดยประมาณ</small><b>${baht(estProfit)}</b><span>${hasRealCost ? 'คำนวณจากต้นทุนที่ระบุ' : 'ประเมินที่กำไร ~50%'}</span></div></div>
-    <div class="kpi-card"><div class="kpi-ico soft">${ICON.payment}</div><div class="kpi-body"><small>ยอดเฉลี่ยต่อออเดอร์</small><b>${baht(aov)}</b><span>Average Order Value</span></div></div>
+  <section class="stat-grid four">
+    <div class="stat wide"><b>${money(rev)}</b><span>ยอดขายรวม</span></div>
+    <div class="stat ok"><b>${confirmed.length}</b><span>ออเดอร์ยืนยันแล้ว (จาก ${inRange.length})</span></div>
+    <div class="stat warn wide"><b>${money(estProfit)}</b><span>กำไรโดยประมาณ (${hasRealCost ? 'จากต้นทุนจริง' : '~50%'})</span></div>
+    <div class="stat wide"><b>${money(aov)}</b><span>ยอดเฉลี่ยต่อออเดอร์</span></div>
   </section>
 
-  <section class="card pad-m mt">
-    <div class="row-between">
-      <div><h3>แนวโน้มยอดขาย</h3><p class="muted sm">แสดงยอดขายจากออเดอร์ที่ยืนยันการชำระเงินแล้ว</p></div>
-    </div>
+  <section class="card pad mt">
+    <h2>แนวโน้มยอดขาย</h2>
+    <p class="muted sm">แสดงยอดขายจากออเดอร์ที่ยืนยันการชำระเงินแล้ว</p>
     <div class="vchart mt">
       ${buckets.map(b => `<div class="vc-col">
         <span class="vc-val">${b.val > 0 ? baht(b.val) : ''}</span>
@@ -1112,31 +1025,31 @@ Views.reports = (ui) => {
   </section>
 
   <div class="grid2 mt">
-    <section class="card pad-m">
-      <h3>สินค้าขายดีประจำช่วงเวลา</h3>
-      <p class="muted sm">เรียงตามจำนวนหน่วยที่ขายได้</p>
+    <section class="card pad">
+      <h2>สินค้าขายดีประจำช่วงเวลา</h2>
       <div class="mt-s">
-        ${topProds.length ? topProds.map(p => `<div class="bar-row">
-          <div class="row-between sm"><b>${esc(p.name)}</b><span>${p.qty} หน่วย · ${baht(p.rev)}</span></div>
-          <div class="bar-track"><i style="width:${Math.round((p.qty / maxQty) * 100)}%"></i></div>
+        ${topProds.length ? topProds.map(p => `<div class="hbar">
+          <span class="hbar-name">${esc(p.name)}</span>
+          <div class="hbar-track"><i style="width:${Math.max(8, Math.round((p.qty / maxQty) * 100))}%"></i></div>
+          <b class="hbar-num">${p.qty}</b>
         </div>`).join('') : '<p class="empty-sm">ยังไม่มีข้อมูลยอดขายในช่วงเวลานี้</p>'}
       </div>
     </section>
 
-    <section class="card pad-m">
-      <h3>ช่วงเวลาที่ลูกค้าสั่งซื้อเยอะ</h3>
-      <p class="muted sm">ช่วยวางแผนรอบอบและกำลังการผลิตให้ตรงความต้องการ</p>
+    <section class="card pad">
+      <h2>ช่วงเวลาที่ลูกค้าสั่งซื้อเยอะ</h2>
       <div class="mt-s">
-        ${slots.map(s => `<div class="bar-row">
-          <div class="row-between sm"><span>${s.label} น.</span><b>${s.count} ออเดอร์</b></div>
-          <div class="bar-track"><i class="alt" style="width:${s.count ? Math.max(6, Math.round((s.count / maxSlot) * 100)) : 0}%"></i></div>
+        ${slots.map(s => `<div class="hbar">
+          <span class="hbar-name">${s.label} น.</span>
+          <div class="hbar-track"><i style="width:${s.count ? Math.max(8, Math.round((s.count / maxSlot) * 100)) : 0}%"></i></div>
+          <b class="hbar-num">${s.count}</b>
         </div>`).join('')}
       </div>
     </section>
   </div>`;
 };
 
-/* ---------- 9. Admin Activity Logs (ประวัติการทำรายการ) ---------- */
+/* ---------- 9. Admin Activity Logs (ประวัติทำรายการ) ---------- */
 Views.logs = (ui) => {
   const q = (ui.logQuery || '').trim().toLowerCase();
   const who = ui.logAdmin || 'all';
@@ -1171,7 +1084,7 @@ Views.logs = (ui) => {
   </section>`;
 };
 
-/* ---------- 10. Settings, Admin Permissions & Contact Messages (ตั้งค่าร้านค้า) ---------- */
+/* ---------- 10. Settings, Admin Permissions & Contact Messages (ตั้งค่าร้าน) ---------- */
 Views.settings = () => {
   const s = State.settings;
   const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
@@ -1181,8 +1094,8 @@ Views.settings = () => {
 
   return `
   <div class="grid2">
-    <section class="card pad-m">
-      <h3>การตรวจสอบสลิปและวันรับสินค้า</h3>
+    <section class="card pad">
+      <h2>การตรวจสอบสลิปและวันรับสินค้า</h2>
       <label class="switch-row mt-s">
         <div><b>อนุมัติสลิปด้วยแอดมินเอง (แนะนำ)</b><small class="muted">สลิปทุกใบจะเข้าสถานะ "รอตรวจสลิป" ให้แอดมินกดอนุมัติก่อนเตรียมสินค้า</small></div>
         <input type="checkbox" ${!s.auto_confirm_slip ? 'checked' : ''} data-setting="manual_slip" ${canSet ? '' : 'disabled'}>
@@ -1197,24 +1110,21 @@ Views.settings = () => {
       </div>
     </section>
 
-    <section class="card pad-m">
-      <h3>คิวผลิต 7 วันข้างหน้า</h3>
+    <section class="card pad">
+      <h2>คิวผลิต 7 วันข้างหน้า</h2>
       <div class="mt-s">
-        ${up.map(([d, n]) => `<div class="bar-row">
-          <div class="row-between sm"><span>${d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>${n} / ${s.capacity} ชิ้น</b></div>
-          <div class="bar-track"><i style="width:${Math.min(100, (n / Math.max(1, s.capacity)) * 100)}%"></i></div>
+        ${up.map(([d, n]) => `<div class="hbar">
+          <span class="hbar-name">${d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          <div class="hbar-track"><i style="width:${Math.min(100, (n / Math.max(1, s.capacity)) * 100)}%"></i></div>
+          <b class="hbar-num">${n}/${s.capacity}</b>
         </div>`).join('')}
       </div>
     </section>
   </div>
 
-  <section class="card pad-m mt">
-    <div class="row-between">
-      <div>
-        <div class="sec-title">${ICON.shield}<h3>จัดการสิทธิ์ Admin (Allowlist 2 บัญชี)</h3></div>
-        <p class="muted sm">จำกัดการเข้าใช้งานระบบแอดมินเฉพาะอีเมล <b>wasitphum.k@gmail.com</b> และ <b>pornphum.k@gmail.com</b> เท่านั้น</p>
-      </div>
-    </div>
+  <section class="card pad mt">
+    <div class="sec-title">${ICON.shield}<h2>จัดการสิทธิ์ Admin (เฉพาะ 2 อีเมลที่อนุญาต)</h2></div>
+    <p class="muted sm mt-xs">จำกัดสิทธิ์เข้าใช้งานหน้าแอดมินทั้งแบบย่อและแบบเต็มเฉพาะ <b>wasitphum.k@gmail.com</b> และ <b>pornphum.k@gmail.com</b> เท่านั้น</p>
     <div class="perm-grid mt-s">
       ${State.permissions.map(p => `<div class="perm-card">
         <div class="row-between">
@@ -1235,7 +1145,7 @@ Views.settings = () => {
   </section>
 
   <section class="card mt">
-    <div class="pad-m" style="padding-bottom:10px"><h3>ข้อความจากหน้าติดต่อร้าน (${State.messages.length})</h3><p class="muted sm">ข้อความที่ลูกค้าส่งจากแบบฟอร์มหน้าติดต่อร้าน</p></div>
+    <div class="pad" style="padding-bottom:10px"><h2>ข้อความจากหน้าติดต่อร้าน (${State.messages.length})</h2><p class="muted sm">ข้อความที่ลูกค้าส่งจากแบบฟอร์มหน้าติดต่อร้าน</p></div>
     <div class="table-wrap">
       <table class="table">
         <thead><tr><th>สถานะ</th><th>ผู้ติดต่อ</th><th>เบอร์โทร</th><th>ข้อความ</th><th>เวลา</th><th>จัดการ</th></tr></thead>

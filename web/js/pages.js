@@ -489,10 +489,59 @@ Pages.orders = () => {
 };
 
 /* ---------- โปรไฟล์ ---------- */
+function profileAdminMiniHTML(u) {
+  if (!Store.isAllowedAdmin()) return '';
+  const os = Store.orders();
+  const ps = Store.products();
+  const online = Store.onlineUsers().length;
+  const revList = os.filter(o => o.status === 'review');
+  const cancelList = os.filter(o => o.status === 'cancel_requested');
+  const prepCount = os.filter(o => ['paid', 'preparing', 'packed', 'shipping'].includes(o.status)).length;
+  const revenue = os.filter(o => ['paid', 'preparing', 'packed', 'shipping', 'delivered'].includes(o.status)).reduce((n, o) => n + o.total, 0);
+  const lowCount = ps.filter(p => p.stock <= 10).length;
+  const unreadChats = Store.adminUnreadChats();
+  const urgent = [...cancelList, ...revList].slice(0, 3);
+
+  return `<div class="card pad profile-admin">
+    <div class="row-between pa-head">
+      <div>
+        <span class="eyebrow" style="margin-bottom:4px">ADMIN QUICK VIEW</span>
+        <h3 style="margin-bottom:2px">หน้าแอดมินแบบย่อ</h3>
+        <small class="muted">สิทธิ์ผู้ดูแลร้าน: ${esc(u.email)}</small>
+      </div>
+      <div class="row-gap">
+        <a class="btn btn-soft btn-sm" href="#/admin">เปิดแอดมินแบบย่อ</a>
+        <a class="btn btn-primary btn-sm" href="/admin/">เปิดแอดมินแบบเต็ม</a>
+      </div>
+    </div>
+
+    <div class="stat-grid pa-stats">
+      <div class="stat ok"><b><span class="dot-live"></span>${online}</b><span>ออนไลน์ตอนนี้</span></div>
+      <div class="stat warn"><b>${revList.length}</b><span>รอตรวจสลิป</span></div>
+      <div class="stat ${cancelList.length ? 'bad' : ''}"><b>${cancelList.length}</b><span>คำขอยกเลิก</span></div>
+      <div class="stat ok"><b>${prepCount}</b><span>กำลังเตรียม / ส่ง</span></div>
+      <div class="stat wide"><b>${money(revenue)}</b><span>รายได้ที่ยืนยันแล้ว</span></div>
+    </div>
+
+    <div class="pa-foot">
+      <div class="row-gap">
+        <span class="status ${lowCount ? 'warn' : 'ok'}">สต็อกใกล้หมด ${lowCount} รายการ</span>
+        <span class="status ${unreadChats ? 'info' : ''}">แชทลูกค้ายังไม่อ่าน ${unreadChats} ข้อความ</span>
+      </div>
+      ${urgent.length ? `<div class="pa-urgent">${urgent.map(o => `<a class="pa-item" href="#/admin">
+        <span><b>${o.id}</b> · ${esc(o.customer)} (${money(o.total)})</span>
+        <span class="status ${STATUS[o.status]?.tone || ''}">${STATUS[o.status]?.label || o.status}</span>
+      </a>`).join('')}</div>` : '<p class="muted sm">ไม่มีสลิปหรือคำขอยกเลิกค้างตรวจในขณะนี้</p>'}
+    </div>
+  </div>`;
+}
+
 Pages.profile = () => {
   const u = Store.me(); if (!u) { DB.set('next', '#/profile'); go('#/login'); return ''; }
   return `<section class="page-head"><div class="wrap"><span class="eyebrow">My Profile</span><h1>โปรไฟล์ของฉัน</h1></div></section>
-  <section class="section tight"><div class="wrap profile-grid">
+  <section class="section tight"><div class="wrap">
+    ${profileAdminMiniHTML(u)}
+    <div class="profile-grid">
     <div class="card pad"><h3>ข้อมูลส่วนตัว</h3>
       <form id="profileForm" novalidate>
         <div class="grid2">${field({ name: 'firstName', label: 'ชื่อ', value: u.firstName })}${field({ name: 'lastName', label: 'นามสกุล', value: u.lastName })}</div>
@@ -506,7 +555,7 @@ Pages.profile = () => {
       ${u.addresses.length ? u.addresses.map(a => `<div class="addr-card"><div><b>${esc(a.label)}</b><small>${esc(a.first)} ${esc(a.last)} · ${esc(a.phone)}</small><p>${esc(addrText(a))}</p></div>
         <div class="row-gap"><button class="btn btn-ghost btn-sm" data-act="addr-edit" data-id="${a.id}">แก้ไข</button><button class="btn btn-ghost btn-sm" data-act="addr-del" data-id="${a.id}">ลบ</button></div></div>`).join('')
         : '<p class="muted">ยังไม่มีที่อยู่ที่บันทึกไว้ — ที่อยู่ใหม่ที่กรอกตอนสั่งซื้อจะถูกบันทึกให้อัตโนมัติ</p>'}
-    </div></div></section>`;
+    </div></div></div></section>`;
 };
 
 function openAddrModal(id) {

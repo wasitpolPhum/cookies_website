@@ -38,7 +38,7 @@ async function route() {
     await Store.loadOrders(false);
   } else if (name === 'order' || name === 'payment' || name === 'upload') {
     if (parts[1]) await Store.loadOrder(parts[1]);
-  } else if (name === 'admin') {
+  } else if (name === 'admin' || (name === 'profile' && Store.isAllowedAdmin())) {
     await Store.loadAdminData();
   }
   if (seq !== routeSeq) return; // มีการเปลี่ยนหน้าใหม่ระหว่างโหลด
@@ -266,9 +266,16 @@ window.addEventListener('scroll', onScroll, { passive: true });
 
 window._onPresenceUpdate = () => {
   const cur = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
-  if (cur === 'admin' && (adminTab === 'dash' || adminTab === 'members') && Store.me()?.role === 'admin') {
+  if (cur === 'admin' && (adminTab === 'dash' || adminTab === 'members') && Store.isAllowedAdmin()) {
     const html = Pages.admin();
     if (html) $('#app').innerHTML = html;
+  } else if (cur === 'profile' && Store.isAllowedAdmin()) {
+    const box = $('.profile-admin');
+    if (box) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = profileAdminMiniHTML(Store.me());
+      if (tmp.firstElementChild) box.replaceWith(tmp.firstElementChild);
+    }
   }
 };
 

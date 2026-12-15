@@ -2,8 +2,7 @@
 let adminTab = 'dash'; let adminFilter = 'all'; let adminOpen = null;
 
 Pages.admin = () => {
-  const u = Store.me();
-  if (!u || u.role !== 'admin') { toast('ต้องเข้าสู่ระบบด้วยบัญชีแอดมิน', 'err'); DB.set('next', '#/admin'); go('#/login'); return ''; }
+  if (!Store.isAllowedAdmin()) { toast('สงวนสิทธิ์เฉพาะอีเมลผู้ดูแลร้านที่ได้รับอนุญาตเท่านั้น', 'err'); DB.set('next', '#/admin'); go('#/home'); return ''; }
   const onlineCount = Store.onlineUsers().length;
   const tabs = [
     ['dash', 'ภาพรวม'],
@@ -13,7 +12,7 @@ Pages.admin = () => {
     ['slots', 'วันรับสินค้า']
   ];
   const body = { dash: adminDash, members: adminMembers, orders: adminOrders, products: adminProducts, slots: adminSlots }[adminTab]();
-  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Admin Dashboard · Supabase Live</span><h1>หลังบ้านเจ้าของร้าน</h1><div class="mt-s"><a class="btn btn-primary" href="/admin/">เปิดหน้า Admin Console ฉบับเต็ม</a></div></div></section>
+  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Admin Dashboard · แบบย่อ</span><h1>หลังบ้านเจ้าของร้าน</h1><div class="row-gap mt-s" style="justify-content:center"><a class="btn btn-primary" href="/admin/">เปิดหน้าแอดมินแบบเต็ม</a><a class="btn btn-soft" href="#/profile">กลับหน้าโปรไฟล์</a></div></div></section>
   <section class="section tight"><div class="wrap">
     <div class="tabs">${tabs.map(([k, t]) => `<button class="tab ${adminTab === k ? 'on' : ''}" data-act="admin-tab" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="admin-body">${body}</div></div></section>`;
@@ -24,6 +23,7 @@ function adminDash() {
   const online = Store.onlineUsers(); const members = Store.members();
   const rev = os.filter(o => ['paid', 'preparing', 'packed', 'shipping', 'delivered'].includes(o.status)).reduce((n, o) => n + o.total, 0);
   const cnt = s => os.filter(o => o.status === s).length;
+  const prepCnt = os.filter(o => ['paid', 'preparing', 'packed', 'shipping'].includes(o.status)).length;
   const sold = {}; os.filter(o => o.status !== 'cancelled').forEach(o => o.items.forEach(i => sold[i.name] = (sold[i.name] || 0) + i.qty));
   const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5); const mx = top[0]?.[1] || 1;
   const low = ps.filter(p => p.stock <= 10);
@@ -31,7 +31,7 @@ function adminDash() {
     <div class="stat ok"><b><span class="dot-live"></span> ${online.length}</b><span>ล็อกอินออนไลน์ตอนนี้</span></div>
     <div class="stat"><b>${members.length}</b><span>สมาชิกทั้งหมด</span></div>
     <div class="stat warn"><b>${cnt('review') + cnt('pending')}</b><span>รอตรวจสอบ / รอชำระ</span></div>
-    <div class="stat ok"><b>${cnt('paid')}</b><span>เตรียมจัดส่ง</span></div>
+    <div class="stat ok"><b>${prepCnt}</b><span>กำลังเตรียม / จัดส่ง</span></div>
     <div class="stat wide"><b>${money(rev)}</b><span>รายได้ที่ยืนยันแล้ว</span></div></div>
   <div class="grid2 mt">
     <div class="card pad"><h3>สินค้าขายดี</h3>${top.length ? top.map(([n, c]) => `<div class="bar"><span>${esc(n)}</span><div><i style="width:${c / mx * 100}%"></i></div><b>${c}</b></div>`).join('') : '<p class="muted">ยังไม่มีข้อมูลยอดขาย</p>'}</div>
@@ -88,8 +88,10 @@ function adminOrders() {
         <p class="sm"><b>ที่อยู่:</b> ${esc(o.address.first)} ${esc(o.address.last)} ${esc(o.address.phone)}<br>${esc(addrText(o.address))}</p>${o.note ? `<p class="sm"><b>หมายเหตุ:</b> ${esc(o.note)}</p>` : ''}</div>
       <div>${o.slip ? `<b>สลิป</b> (แจ้งยอด ${money(o.slip.amount)} ${Math.abs(o.slip.amount - o.total) < 0.01 ? '– ยอดตรง' : '– ยอดไม่ตรง'})<br>${Store.slipUrlCached(o.slip.path) ? `<img class="slip-img" src="${Store.slipUrlCached(o.slip.path)}" alt="สลิป">` : '<p class="muted sm">กำลังโหลดสลิป...</p>'}` : '<p class="muted">ยังไม่มีสลิป</p>'}</div></div>
       <div class="row-gap mt-s">
-        ${o.status === 'review' || o.status === 'pending' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="paid">${ICON.check} ยืนยันยอด (เตรียมจัดส่ง)</button>` : ''}
-        ${o.status === 'paid' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="delivered">${ICON.box} ส่งมอบแล้ว</button>` : ''}
+        ${o.status === 'review' || o.status === 'pending' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="preparing">${ICON.check} อนุมัติสลิป (กำลังเตรียมสินค้า)</button>` : ''}
+        ${o.status === 'paid' || o.status === 'preparing' ? `<button class="btn btn-soft btn-sm" data-act="admin-status" data-id="${o.id}" data-s="packed">แพ็กสินค้าแล้ว</button>` : ''}
+        ${o.status === 'packed' ? `<button class="btn btn-soft btn-sm" data-act="admin-status" data-id="${o.id}" data-s="shipping">กำลังจัดส่ง</button>` : ''}
+        ${o.status === 'shipping' || o.status === 'paid' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="delivered">${ICON.box} จัดส่งสำเร็จ</button>` : ''}
         ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn btn-ghost btn-sm" data-act="admin-status" data-id="${o.id}" data-s="cancelled">ยกเลิกออเดอร์</button>` : ''}
       </div></div>` : ''}
   </div>`).join('') : '<p class="empty">ไม่มีคำสั่งซื้อ</p>'}`;

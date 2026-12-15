@@ -174,7 +174,7 @@ function renderHeader() {
         ${link('cart', 'ตะกร้าสินค้า')}
         ${link('orders', 'คำสั่งซื้อ')}
         ${link('contact', 'ติดต่อร้าน')}
-        ${u && u.role === 'admin' ? `<a href="/admin/">หลังบ้าน</a>` : ''}
+        ${Store.isAllowedAdmin() ? link('admin', 'หลังบ้าน') : ''}
       </div>
       ${u ? `<a href="#/products" class="nav-cta mobile-only">เลือกซื้อคุกกี้</a>` : `<a href="#/signup" class="nav-cta mobile-only">สมัครสมาชิก</a>`}
     </nav>

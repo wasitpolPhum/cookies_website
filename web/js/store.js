@@ -82,6 +82,7 @@ const State = {
   members: [],
   messages: [],
   chats: [],
+  adminUnreadChats: 0,
   chatChannel: null,
   reviews: {},
   slipUrls: {},
@@ -205,6 +206,10 @@ const Store = {
 
   /* ---- Auth & Profile ---- */
   me() { return State.user; },
+  isAllowedAdmin() {
+    const u = State.user;
+    return !!u && u.role === 'admin' && ALLOWED_ADMINS.includes((u.email || '').trim().toLowerCase());
+  },
   async refreshMe(isFreshLogin = false) {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.user) { State.user = null; Store.stopPresence(); return null; }
@@ -508,17 +513,20 @@ const Store = {
   /* ---- Admin Members & Messages ---- */
   members() { return State.members; },
   messages() { return State.messages; },
+  adminUnreadChats() { return State.adminUnreadChats || 0; },
   async loadAdminData() {
-    if (State.user?.role !== 'admin') return;
-    const [,, mRes, msgRes] = await Promise.all([
+    if (!Store.isAllowedAdmin()) return;
+    const [,, mRes, msgRes,, chatRes] = await Promise.all([
       Store.loadProducts(),
       Store.loadOrders(true),
       sb.from('profiles').select('*').order('last_seen', { ascending: false, nullsFirst: false }),
       sb.from('messages').select('*').order('created_at', { ascending: false }),
-      Store.loadDayUsage(10)
+      Store.loadDayUsage(10),
+      sb.from('chat_messages').select('id', { count: 'exact', head: true }).eq('sender_role', 'customer').eq('read_by_admin', false)
     ]);
     if (mRes.data) State.members = mRes.data;
     if (msgRes.data) State.messages = msgRes.data;
+    State.adminUnreadChats = chatRes.count || 0;
   },
 
   /* ---- Reviews ---- */
