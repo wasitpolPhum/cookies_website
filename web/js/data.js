@@ -149,6 +149,7 @@ function boxSVG(p) {
 }
 
 function productArt(p) {
+  if (p.imageUrl) return `<img class="p-photo" src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`;
   return p.cat === 'single' ? cookieSVG(p.dough, p.chip, p.id.charCodeAt(1) * 7) : boxSVG(p);
 }
 

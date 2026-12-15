@@ -174,7 +174,7 @@ function renderHeader() {
         ${link('cart', 'ตะกร้าสินค้า')}
         ${link('orders', 'คำสั่งซื้อ')}
         ${link('contact', 'ติดต่อร้าน')}
-        ${u && u.role === 'admin' ? link('admin', 'หลังบ้าน') : ''}
+        ${u && u.role === 'admin' ? `<a href="/admin/">หลังบ้าน</a>` : ''}
       </div>
       ${u ? `<a href="#/products" class="nav-cta mobile-only">เลือกซื้อคุกกี้</a>` : `<a href="#/signup" class="nav-cta mobile-only">สมัครสมาชิก</a>`}
     </nav>
@@ -195,6 +195,37 @@ function renderHeader() {
       dLink('contact', ICON.phone, 'ติดต่อ');
   }
   const b = $('#cartBadge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  renderChatWidget();
+}
+
+function renderChatWidget() {
+  const fab = $('#chatFab'), drawer = $('#chatDrawer');
+  if (!fab || !drawer) return;
+  const u = Store.me();
+  if (!u || u.role === 'admin') { fab.hidden = true; drawer.hidden = true; return; }
+  const unread = Store.unreadChats();
+  fab.hidden = false;
+  fab.innerHTML = `${ICON.chat}${unread > 0 ? `<b class="chat-fab-badge">${unread}</b>` : ''}`;
+  if (!drawer.hidden) {
+    const msgs = Store.chats();
+    drawer.innerHTML = `
+      <div class="cd-head">
+        <div><strong>แชทกับร้าน ${SHOP.name}</strong><small class="muted">สอบถามสถานะออเดอร์หรือสลิปได้ทันที</small></div>
+        <button class="icon-btn" data-act="chat-close" aria-label="ปิดแชท">${ICON.x}</button>
+      </div>
+      <div class="cd-body" id="custChatScroll">
+        ${msgs.length ? msgs.map(m => `<div class="cb ${m.sender_role === 'customer' ? 'me' : 'shop'}">
+          ${m.order_id ? `<span class="cb-tag">ออเดอร์ ${esc(m.order_id)}</span>` : ''}
+          <p>${esc(m.body)}</p>
+          <small>${fmtDT(new Date(m.created_at).getTime())}</small>
+        </div>`).join('') : '<p class="muted sm center" style="padding:24px 8px">สวัสดีค่ะ มีข้อสงสัยเรื่องคุกกี้หรือออเดอร์ พิมพ์คุยกับแอดมินได้เลย</p>'}
+      </div>
+      <form class="cd-form" id="custChatForm">
+        <input name="body" id="custChatIn" placeholder="พิมพ์ข้อความถึงร้าน..." autocomplete="off" required>
+        <button class="btn btn-primary btn-sm" type="submit">ส่ง</button>
+      </form>`;
+    const sc = $('#custChatScroll'); if (sc) sc.scrollTop = sc.scrollHeight;
+  }
 }
 
 function renderFooter() {

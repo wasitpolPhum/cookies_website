@@ -43,6 +43,7 @@ const mapProduct = r => ({
   id: r.id, cat: r.cat, name: r.name, flavor: r.flavor, desc: r.description,
   price: r.price, pieces: r.pieces, stock: r.stock, allergens: r.allergens || [],
   ingredients: r.ingredients || '', dough: r.dough || '#DDA864', chip: r.chip || '#4A2A1A',
+  imageUrl: r.image_url || '',
   best: !!r.best, active: !!r.active, sort: r.sort ?? 0
 });
 
@@ -56,6 +57,7 @@ const mapOrder = r => ({
   items: (r.order_items || []).map(i => ({ id: i.product_id, name: i.name, flavor: i.flavor, cat: i.cat, price: i.price, qty: i.qty, pieces: i.pieces })),
   subtotal: r.subtotal, discount: r.discount, coupon: r.coupon, shipping: r.shipping, total: r.total,
   address: r.address, pickup: { date: r.pickup_date, time: r.pickup_time }, note: r.note || '',
+  adminNote: r.admin_note || '',
   status: r.status,
   slip: r.slip_path ? { path: r.slip_path, amount: Number(r.slip_amount || 0), at: r.slip_at ? new Date(r.slip_at).getTime() : Date.now() } : null,
   history: (r.order_events || []).map(e => ({ status: e.status, at: new Date(e.at).getTime() })).sort((a, b) => a.at - b.at),
@@ -71,6 +73,8 @@ const State = {
   orders: [],
   members: [],
   messages: [],
+  chats: [],
+  chatChannel: null,
   reviews: {},
   slipUrls: {},
   onlineMap: {},
@@ -150,7 +154,43 @@ const Store = {
     if (State.heartbeatTimer) { clearInterval(State.heartbeatTimer); State.heartbeatTimer = null; }
     if (State.presenceChannel) { sb.removeChannel(State.presenceChannel); State.presenceChannel = null; }
     if (State.ordersChannel) { sb.removeChannel(State.ordersChannel); State.ordersChannel = null; }
+    if (State.chatChannel) { sb.removeChannel(State.chatChannel); State.chatChannel = null; }
     State.onlineMap = {};
+  },
+  /* ---- แชทสดกับแอดมิน (Realtime) ---- */
+  chats() { return State.chats; },
+  unreadChats() { return State.chats.filter(m => m.sender_role === 'admin' && !m.read_by_customer).length; },
+  async loadChats() {
+    if (!State.user) { State.chats = []; return []; }
+    const { data } = await sb.from('chat_messages').select('*').eq('customer_id', State.user.id).order('created_at', { ascending: true });
+    if (data) State.chats = data;
+    if (!State.chatChannel) {
+      const ch = sb.channel('cust-chat-' + State.user.id)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `customer_id=eq.${State.user.id}` }, payload => {
+          if (!State.chats.some(x => x.id === payload.new.id)) State.chats.push(payload.new);
+          if (typeof window._onChatMessage === 'function') window._onChatMessage(payload.new);
+        }).subscribe();
+      State.chatChannel = ch;
+    }
+    return State.chats;
+  },
+  async sendChat(body) {
+    if (!State.user || !body.trim()) return { error: 'กรุณาพิมพ์ข้อความ' };
+    const { data, error } = await sb.from('chat_messages').insert({
+      customer_id: State.user.id, sender_id: State.user.id, sender_role: 'customer',
+      body: body.trim(), read_by_admin: false, read_by_customer: true
+    }).select().single();
+    if (error) return { error: 'ส่งข้อความไม่สำเร็จ' };
+    if (data && !State.chats.some(x => x.id === data.id)) State.chats.push(data);
+    return { data };
+  },
+  async markChatsRead() {
+    if (!State.user) return;
+    const unread = State.chats.filter(m => m.sender_role === 'admin' && !m.read_by_customer);
+    if (!unread.length) return;
+    unread.forEach(m => { m.read_by_customer = true; });
+    await sb.from('chat_messages').update({ read_by_customer: true })
+      .eq('customer_id', State.user.id).eq('sender_role', 'admin').eq('read_by_customer', false);
   },
   onlineUsers() { return Object.values(State.onlineMap); },
   isOnline(uid) { return !!State.onlineMap[uid]; },
@@ -179,6 +219,8 @@ const Store = {
       await sb.from('profiles').update({ last_login_at: new Date().toISOString(), last_seen: new Date().toISOString() }).eq('id', u.id);
     }
     await Store.startPresence();
+    await Store.loadChats();
+    if (typeof renderChatWidget === 'function') renderChatWidget();
     return State.user;
   },
   async register({ firstName, lastName, email, password }) {

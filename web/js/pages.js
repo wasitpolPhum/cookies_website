@@ -443,8 +443,8 @@ Pages.order = ([id], q) => {
   if (!o || !u || (o.userId !== u.id && u.role !== 'admin')) { go('#/orders'); return ''; }
   const st = STATUS[o.status];
   const banner = {
-    pending: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>รอชำระเงิน</h2><p>กรุณาชำระเงินและอัปโหลดสลิปเพื่อยืนยันคำสั่งซื้อ</p></div><a class="btn btn-primary" href="#/payment/${o.id}">ชำระเงิน</a></div>`,
-    review: `<div class="banner info"><span class="banner-ico">${ICON.search}</span><div><h2>ร้านกำลังตรวจสอบยอดเงิน</h2><p>ยอดที่แจ้งไม่ตรงกับยอดคำสั่งซื้อ (${money(o.slip?.amount || 0)} จาก ${money(o.total)}) ร้านจะตรวจสอบและยืนยันให้เร็วที่สุด</p></div></div>`,
+    pending: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>รอชำระเงิน</h2><p>${o.adminNote ? `ข้อความจากร้าน: ${esc(o.adminNote)}` : 'กรุณาชำระเงินและอัปโหลดสลิปเพื่อยืนยันคำสั่งซื้อ'}</p></div><a class="btn btn-primary" href="#/payment/${o.id}">ชำระเงิน / อัปโหลดสลิป</a></div>`,
+    review: `<div class="banner info"><span class="banner-ico">${ICON.search}</span><div><h2>ร้านกำลังตรวจสอบสลิปของคุณ</h2><p>ได้รับสลิปยอด ${money(o.slip?.amount || 0)} แล้ว แอดมินกำลังตรวจสอบและอนุมัติเพื่อเตรียมจัดส่งให้เร็วที่สุด</p></div></div>`,
     paid: `<div class="banner ok"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>เสร็จสิ้น ชำระเงินสำเร็จ – เตรียมจัดส่ง</h2><p>ร้านกำลังเตรียมคุกกี้ของคุณ รับสินค้า${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p></div></div>`,
     delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>ส่งมอบเรียบร้อย</h2><p>ขอบคุณที่อุดหนุนนะคะ หวังว่าคุกกี้จะอร่อยถูกใจ</p></div></div>`,
     cancelled: `<div class="banner bad"><span class="banner-ico">${ICON.x}</span><div><h2>คำสั่งซื้อนี้ถูกยกเลิก</h2></div></div>`

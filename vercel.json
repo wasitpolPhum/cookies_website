@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "web"
+  "redirects": [
+    { "source": "/admin", "destination": "/admin/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/web/index.html" },
+    { "source": "/admin/", "destination": "/admin/index.html" },
+    { "source": "/((?!admin/|web/).*)", "destination": "/web/$1" }
+  ]
 }

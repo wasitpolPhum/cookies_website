@@ -280,6 +280,18 @@ window._onPasswordRecovery = () => {
     </form>`, 'sm');
 };
 
+window._onChatMessage = async (msg) => {
+  const drawer = $('#chatDrawer');
+  if (msg.sender_role === 'admin') {
+    if (drawer && !drawer.hidden) {
+      await Store.markChatsRead();
+    } else {
+      toast(`ข้อความใหม่จากร้าน: ${msg.body.slice(0, 45)}`);
+    }
+  }
+  renderChatWidget();
+};
+
 function afterLogin() { const n = DB.get('next', null); DB.del('next'); go(n || '#/home'); }
 function setBusy(f, busy) { const b = $('button[type=submit], button:not([type])', f); if (b) b.disabled = busy; }
 
@@ -290,6 +302,7 @@ const A = {
     const open = nav.classList.toggle('open');
     if (btn) btn.classList.toggle('is-open', open);
   },
+  'chat-close': () => { const d = $('#chatDrawer'); if (d) d.hidden = true; },
   'theme-close': () => { $('#themePanel').hidden = true; },
   'theme-preset': el => { Theme.save({ ...THEME_PRESETS[el.dataset.k] }); $('#themePanel')._render(); },
   'theme-reset': () => { DB.del('theme'); DB.del('logo'); Theme.apply(Theme.load()); $('#themePanel')._render(); renderHeader(); renderFooter(); },
@@ -467,6 +480,16 @@ const FORMS = {
     if (r.error) { toast(r.error, 'err'); return; }
     toast('ขอบคุณสำหรับรีวิว'); openProduct(f.dataset.id);
   },
+  async custChatForm(f) {
+    const inp = $('#custChatIn');
+    const body = (inp?.value || '').trim();
+    if (!body) return;
+    inp.value = '';
+    const r = await Store.sendChat(body);
+    if (r.error) { toast(r.error, 'err'); return; }
+    renderChatWidget();
+    $('#custChatIn')?.focus();
+  },
   async contactForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
     if (!d.name.trim()) { setErr(f, 'name', 'กรุณากรอกชื่อ'); ok = false; }
@@ -601,6 +624,11 @@ document.addEventListener('drop', e => { if (e.target.closest('#drop')) { e.prev
 Theme.apply(Theme.load());
 setupThemePanel();
 renderFooter();
+$('#chatFab')?.addEventListener('click', async () => {
+  const d = $('#chatDrawer'); if (!d) return;
+  d.hidden = !d.hidden;
+  if (!d.hidden) { await Store.markChatsRead(); renderChatWidget(); $('#custChatIn')?.focus(); }
+});
 window.addEventListener('hashchange', route);
 Store.init().then(() => {
   if (/access_token=|type=signup|type=recovery/.test(location.hash)) history.replaceState(null, '', '#/home');
