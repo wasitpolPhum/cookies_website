@@ -1,0 +1,323 @@
+/* ====== Router + Event handling (Supabase async) ====== */
+const GUARDED = ['checkout', 'payment', 'upload'];
+let slipData = null;
+let slipBlob = null;
+let lastHash = null;
+let routeSeq = 0;
+
+async function route() {
+  const seq = ++routeSeq;
+  if (location.hash !== lastHash) {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    lastHash = location.hash;
+    setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 50);
+  }
+  const raw = location.hash.replace(/^#\/?/, ''); const [pathPart, qs = ''] = raw.split('?');
+  const parts = pathPart.split('/').filter(Boolean); const name = parts[0] || 'home';
+  const q = Object.fromEntries(new URLSearchParams(qs));
+  closeModal();
+
+  if (GUARDED.includes(name) && !Store.me()) {
+    DB.set('next', '#/' + raw);
+    toast('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกก่อนชำระเงิน', 'err');
+    go('#/login');
+    return;
+  }
+
+  Store.trackPage();
+
+  // โหลดข้อมูลสดจาก Supabase ตามหน้า
+  if (name === 'products' || name === 'home') {
+    await Store.loadProducts();
+  } else if (name === 'checkout') {
+    await Promise.all([Store.loadProducts(), Store.loadSlots(), Store.loadDayUsage(16)]);
+  } else if (name === 'orders') {
+    await Store.loadOrders(false);
+  } else if (name === 'order' || name === 'payment' || name === 'upload') {
+    if (parts[1]) await Store.loadOrder(parts[1]);
+  } else if (name === 'admin') {
+    await Store.loadAdminData();
+  }
+  if (seq !== routeSeq) return; // มีการเปลี่ยนหน้าใหม่ระหว่างโหลด
+
+  const html = (Pages[name] || Pages.home)(parts.slice(1), q);
+  renderHeader();
+  if (html) {
+    $('#app').innerHTML = html;
+    $('#app').classList.remove('fade'); void $('#app').offsetWidth; $('#app').classList.add('fade');
+  }
+  slipData = null; slipBlob = null;
+}
+
+window._onPresenceUpdate = () => {
+  const cur = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
+  if (cur === 'admin' && (adminTab === 'dash' || adminTab === 'members') && Store.me()?.role === 'admin') {
+    const html = Pages.admin();
+    if (html) $('#app').innerHTML = html;
+  }
+};
+
+function afterLogin() { const n = DB.get('next', null); DB.del('next'); go(n || '#/home'); }
+function setBusy(f, busy) { const b = $('button[type=submit], button:not([type])', f); if (b) b.disabled = busy; }
+
+/* ---------- click ---------- */
+const A = {
+  'nav-toggle': () => $('#mainNav').classList.toggle('open'),
+  'theme-close': () => { $('#themePanel').hidden = true; },
+  'theme-preset': el => { Theme.save({ ...THEME_PRESETS[el.dataset.k] }); $('#themePanel')._render(); },
+  'theme-reset': () => { DB.del('theme'); DB.del('logo'); Theme.apply(Theme.load()); $('#themePanel')._render(); renderHeader(); renderFooter(); },
+  'theme-extract': async () => { try { Theme.save(await Theme.fromImage(Theme.logo())); toast('ปรับสีตามโลโก้แล้ว ✨'); $('#themePanel')._render(); } catch (e) { toast('ดึงสีจากโลโก้ไม่สำเร็จ', 'err'); } },
+  'logo-remove': () => { DB.del('logo'); $('#themePanel')._render(); renderHeader(); renderFooter(); },
+  'modal-close': () => closeModal(),
+  'modal-close-bg': (el, e) => { if (e.target === el) closeModal(); },
+  'q-inc': el => { const i = $('input', el.closest('.qty')); i.value = Math.min(99, (+i.value || 1) + 1); },
+  'q-dec': el => { const i = $('input', el.closest('.qty')); i.value = Math.max(1, (+i.value || 1) - 1); },
+  'add': el => {
+    const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i.value) || 1);
+    if (Store.addToCart(el.dataset.id, qty)) { toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit} 🛒`); i.value = 1; }
+  },
+  'p-detail': el => openProduct(el.dataset.id),
+  'cart-inc': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
+  'cart-dec': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty - 1); route(); },
+  'cart-rm': el => { Store.setQty(el.dataset.id, 0); route(); },
+  'coupon': () => {
+    const c = $('#couponIn').value.trim().toUpperCase();
+    if (!c) { DB.del('coupon'); route(); return; }
+    if (!COUPONS[c]) { toast('โค้ดส่วนลดไม่ถูกต้อง', 'err'); return; }
+    DB.set('coupon', c); toast(`ใช้โค้ด ${c} แล้ว (${COUPONS[c].label})`); route();
+  },
+  'to-checkout': () => { if (!Store.cartLines().length) return; go('#/checkout'); },
+  'copy': el => { navigator.clipboard?.writeText(el.dataset.v).then(() => toast('คัดลอกเลขบัญชีแล้ว')); },
+  'cancel-order': async el => {
+    if (!confirm('ต้องการยกเลิกคำสั่งซื้อนี้หรือไม่?')) return;
+    const r = await Store.cancelOrder(el.dataset.id);
+    if (r.error) { toast(r.error, 'err'); return; }
+    toast('ยกเลิกคำสั่งซื้อแล้ว'); go('#/orders');
+  },
+  'logout': async () => { await Store.logout(); renderHeader(); toast('ออกจากระบบแล้ว'); go('#/home'); },
+  'forgot': () => {
+    openModal(`<h3>ลืมรหัสผ่าน</h3><p class="muted">หากลืมรหัสผ่าน กรุณาติดต่อร้านเพื่อรีเซ็ตรหัสผ่านให้ค่ะ</p>
+      <div class="row-gap mt-s"><a class="btn btn-primary" href="tel:${SHOP.phoneTel}">☎ ${SHOP.phoneDisplay}</a>
+      <a class="btn btn-soft" href="${SHOP.lineUrl}" target="_blank" rel="noopener">💬 LINE ${SHOP.lineId}</a></div>`, 'sm');
+  },
+  'addr-new': () => openAddrModal(),
+  'addr-edit': el => openAddrModal(el.dataset.id),
+  'addr-del': async el => { if (!confirm('ลบที่อยู่นี้?')) return; await Store.deleteAddress(el.dataset.id); route(); },
+  'admin-tab': el => { adminTab = el.dataset.k; route(); },
+  'admin-refresh': () => { route(); toast('อัปเดตข้อมูลล่าสุดแล้ว'); },
+  'admin-filter': el => { adminFilter = el.dataset.k; route(); },
+  'admin-open': async el => {
+    adminOpen = adminOpen === el.dataset.id ? null : el.dataset.id;
+    if (adminOpen) {
+      const o = Store.order(adminOpen);
+      if (o?.slip?.path) await Store.getSlipUrl(o.slip.path);
+    }
+    const html = Pages.admin();
+    if (html) $('#app').innerHTML = html;
+  },
+  'admin-status': async el => {
+    const r = await Store.adminSetStatus(el.dataset.id, el.dataset.s);
+    if (r.error) { toast(r.error, 'err'); return; }
+    toast('อัปเดตสถานะแล้ว'); route();
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = A[el.dataset.act]; if (!fn) return;
+  if (el.getAttribute('href') === '#') e.preventDefault();
+  fn(el, e);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- submit ---------- */
+const FORMS = {
+  async signupForm(f) {
+    clearErrs(f); const d = fd(f); let ok = true; d.phone = Store.cleanPhone(d.phone); d.firstName = d.firstName.trim(); d.lastName = d.lastName.trim();
+    if (!d.firstName) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
+    if (!d.lastName) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
+    if (!Store.validPhone(d.phone)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 0812345678)'); ok = false; }
+    if ((d.password || '').length < 6) { setErr(f, 'password', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); ok = false; }
+    if (d.password !== d.password2) { setErr(f, 'password2', 'รหัสผ่านไม่ตรงกัน'); ok = false; }
+    if (!d.agree) { $('[data-for=agree]', f).textContent = 'กรุณายอมรับเงื่อนไข'; ok = false; } else $('[data-for=agree]', f).textContent = '';
+    if (!ok) return firstErr(f);
+    openOtp({
+      title: 'ยืนยันเบอร์โทรศัพท์', phone: d.phone,
+      onOk: async (otpForm) => {
+        setBusy(otpForm, true);
+        const r = await Store.register(d);
+        setBusy(otpForm, false);
+        if (r.error) { closeModal(); setErr(f, 'phone', r.error); toast(r.error, 'err'); return; }
+        closeModal(); renderHeader(); toast(`ยินดีต้อนรับคุณ ${d.firstName} 🎉`); afterLogin();
+      }
+    });
+  },
+  async loginForm(f) {
+    clearErrs(f); const d = fd(f); let ok = true;
+    if (!d.phone.trim()) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรศัพท์'); ok = false; }
+    if (!d.password) { setErr(f, 'password', 'กรุณากรอกรหัสผ่าน'); ok = false; }
+    if (!ok) return firstErr(f);
+    setBusy(f, true);
+    const r = await Store.login(d.phone, d.password);
+    setBusy(f, false);
+    if (r.error) { setErr(f, 'password', r.error); return; }
+    renderHeader(); toast(`สวัสดีคุณ ${r.user.firstName} 👋 ดึงโปรไฟล์ของคุณแล้ว`);
+    if (r.user.role === 'admin' && !DB.get('next')) go('#/admin'); else afterLogin();
+  },
+  async profileForm(f) {
+    clearErrs(f); const d = fd(f); let ok = true;
+    if (!d.firstName.trim()) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
+    if (!d.lastName.trim()) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
+    if (!ok) return firstErr(f);
+    setBusy(f, true);
+    const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim() });
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    renderHeader(); toast('บันทึกโปรไฟล์แล้ว ✓');
+  },
+  async addrForm(f) {
+    clearErrs(f); if (!validateAddr(f, '', true)) return firstErr(f);
+    const a = readAddr(f); const id = f.dataset.id || null;
+    setBusy(f, true);
+    const r = await Store.saveAddress(a, id);
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    closeModal(); toast('บันทึกที่อยู่แล้ว ✓'); route();
+  },
+  async reviewForm(f) {
+    const d = fd(f); if (!d.text.trim()) return;
+    setBusy(f, true);
+    const r = await Store.addReview(f.dataset.id, +d.rating, d.text.trim());
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    toast('ขอบคุณสำหรับรีวิว ⭐'); openProduct(f.dataset.id);
+  },
+  async contactForm(f) {
+    clearErrs(f); const d = fd(f); let ok = true;
+    if (!d.name.trim()) { setErr(f, 'name', 'กรุณากรอกชื่อ'); ok = false; }
+    if (!Store.validPhone(d.phone)) { setErr(f, 'phone', 'เบอร์โทรไม่ถูกต้อง'); ok = false; }
+    if (!d.msg.trim()) { setErr(f, 'msg', 'กรุณากรอกข้อความ'); ok = false; }
+    if (!ok) return firstErr(f);
+    setBusy(f, true);
+    const r = await Store.sendMessage(d);
+    setBusy(f, false);
+    if (r.error) { toast('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่', 'err'); return; }
+    f.reset(); toast('ส่งข้อความถึงร้านแล้ว เราจะติดต่อกลับโดยเร็ว 💌');
+  },
+  async checkoutForm(f) {
+    clearErrs(f); $('#dateErr').textContent = ''; $('#timeErr').textContent = '';
+    const d = fd(f); const u = Store.me(); let ok = true; let address;
+    if (d.addrMode === 'saved') {
+      address = u.addresses.find(a => a.id === d.addrId);
+      if (!address) { toast('กรุณาเลือกที่อยู่', 'err'); ok = false; }
+    } else {
+      if (!validateAddr(f, 'n_')) ok = false; else address = readAddr(f, 'n_');
+    }
+    if (!d.date) { $('#dateErr').textContent = 'กรุณาเลือกวันที่ต้องการรับคุกกี้'; ok = false; }
+    if (!d.time) { $('#timeErr').textContent = 'กรุณาเลือกช่วงเวลา'; ok = false; }
+    if (!ok) {
+      const first = $('.invalid', f) || $('.err.block:not(:empty)', f);
+      first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('กรุณากรอกข้อมูลให้ครบถ้วน', 'err');
+      return;
+    }
+    setBusy(f, true);
+    if (d.addrMode === 'new' && d.saveAddr) {
+      const lab = (d.n_label || '').trim() || `ที่อยู่ ${u.addresses.length + 1}`;
+      await Store.saveAddress({ ...address, label: lab }, null);
+    }
+    const cleanAddr = { first: address.first, last: address.last, phone: address.phone, line: address.line, sub: address.sub, dist: address.dist, prov: address.prov, zip: address.zip };
+    const r = await Store.createOrder(cleanAddr, { date: d.date, time: d.time }, (d.note || '').trim());
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return route(); }
+    go('#/payment/' + r.orderId);
+  },
+  async slipForm(f) {
+    const d = fd(f); const o = Store.order(f.dataset.id); let ok = true; clearErrs(f); $('#slipErr').textContent = '';
+    if (!slipBlob) { $('#slipErr').textContent = 'กรุณาอัปโหลดรูปสลิปการโอนเงิน'; ok = false; }
+    const amt = parseFloat(d.amount); if (!(amt > 0)) { setErr(f, 'amount', 'กรุณากรอกยอดเงินที่โอน'); ok = false; }
+    if (!ok) return firstErr(f);
+    openModal(`<div class="checking"><div class="spin"></div><h3>กำลังอัปโหลดและตรวจสอบยอดเงิน...</h3><p class="muted">กรุณารอสักครู่</p></div>`, 'sm');
+    const r = await Store.submitSlip(o.id, slipBlob, amt);
+    closeModal();
+    if (r.error) { toast(r.error, 'err'); return; }
+    go('#/order/' + o.id + (r.status === 'paid' ? '?done=1' : ''));
+  }
+};
+document.addEventListener('submit', e => {
+  const fn = FORMS[e.target.id]; if (!fn) return; e.preventDefault(); fn(e.target);
+});
+
+/* ---------- change / input ---------- */
+function readScaled(file, max = 900) {
+  return new Promise((res, rej) => {
+    const rd = new FileReader(); rd.onerror = rej;
+    rd.onload = () => {
+      const img = new Image(); img.onerror = rej;
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = img.width * sc; c.height = img.height * sc;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL('image/jpeg', 0.78);
+        c.toBlob(blob => res({ dataUrl, blob }), 'image/jpeg', 0.78);
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+async function handleSlip(file) {
+  if (!file || !file.type.startsWith('image/')) { toast('กรุณาเลือกไฟล์รูปภาพ', 'err'); return; }
+  try {
+    const out = await readScaled(file);
+    slipData = out.dataUrl; slipBlob = out.blob;
+    $('#dropInner').innerHTML = `<img class="slip-prev" src="${slipData}" alt="สลิป"><small>แตะเพื่อเปลี่ยนรูป</small>`;
+    $('#slipErr').textContent = '';
+  } catch (e) { toast('อ่านไฟล์ไม่สำเร็จ', 'err'); }
+}
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.name === 'addrMode') { $('#savedBox').hidden = t.value !== 'saved'; $('#newBox').hidden = t.value !== 'new'; }
+  if (t.id === 'slipFile') handleSlip(t.files[0]);
+  if (t.dataset.adminP) {
+    const f = t.dataset.f;
+    const val = f === 'active' ? t.checked : Math.max(0, +t.value || 0);
+    const r = await Store.adminUpdateProduct(t.dataset.adminP, { [f]: val });
+    toast(r.error ? 'บันทึกไม่สำเร็จ' : 'บันทึกลง Supabase แล้ว', r.error ? 'err' : 'ok');
+  }
+  if (t.dataset.slot) {
+    const r = await Store.adminUpdateSlots({ [t.dataset.slot]: Math.max(0, +t.value || 0) });
+    toast(r.error ? 'บันทึกไม่สำเร็จ' : 'บันทึกแล้ว', r.error ? 'err' : 'ok');
+  }
+  if (t.dataset.slotDay !== undefined) {
+    const s = Store.slots(); const d = +t.dataset.slotDay;
+    const next = s.closedDays.filter(x => x !== d); if (t.checked) next.push(d);
+    const r = await Store.adminUpdateSlots({ closedDays: next });
+    toast(r.error ? 'บันทึกไม่สำเร็จ' : 'บันทึกแล้ว', r.error ? 'err' : 'ok');
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'searchBox') {
+    const v = e.target.value; const cat = (new URLSearchParams(location.hash.split('?')[1] || '')).get('cat') || 'all';
+    clearTimeout(window._st);
+    window._st = setTimeout(() => {
+      history.replaceState(null, '', `#/products?cat=${cat}&q=${encodeURIComponent(v)}`);
+      const grid = $('.grid-products');
+      const list = Store.products().filter(p => p.active && (cat === 'all' || p.cat === cat) && (p.name + p.flavor + p.desc).toLowerCase().includes(v.toLowerCase()));
+      grid.innerHTML = list.length ? list.map(productCard).join('') : '<p class="empty">ไม่พบสินค้าที่ค้นหา</p>';
+    }, 150);
+  }
+  if (e.target.type === 'tel') e.target.value = e.target.value.replace(/[^\d-]/g, '');
+});
+document.addEventListener('dragover', e => { if (e.target.closest('#drop')) { e.preventDefault(); $('#drop').classList.add('over'); } });
+document.addEventListener('dragleave', e => { if (e.target.closest('#drop')) $('#drop').classList.remove('over'); });
+document.addEventListener('drop', e => { if (e.target.closest('#drop')) { e.preventDefault(); $('#drop').classList.remove('over'); handleSlip(e.dataTransfer.files[0]); } });
+
+/* ---------- start ---------- */
+Theme.apply(Theme.load());
+setupThemePanel();
+renderFooter();
+window.addEventListener('hashchange', route);
+Store.init().then(route);

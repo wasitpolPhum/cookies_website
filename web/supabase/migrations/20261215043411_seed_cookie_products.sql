@@ -1,0 +1,14 @@
+insert into public.products (id,cat,name,flavor,description,price,pieces,stock,allergens,ingredients,dough,chip,best,sort) values
+('s1','single','Classic Chocolate Chip','ช็อกโกแลตชิพ','สูตรต้นตำรับ หอมเนย ช็อกโกแลตชิพเยิ้ม ๆ กรอบขอบนุ่มกลาง',25,1,60,array['wheat','milk','egg','soy'],'แป้งสาลี เนยแท้ น้ำตาลทรายแดง ไข่ไก่ ช็อกโกแลตชิพ วานิลลา','#DDA864','#4A2A1A',true,0),
+('s2','single','Double Chocolate','ดับเบิลช็อกโกแลต','โกโก้เข้มข้น เพิ่มช็อกโกแลตสองชั้น สำหรับคนรักช็อกโกแลต',28,1,50,array['wheat','milk','egg','soy'],'แป้งสาลี โกโก้ เนยแท้ ไข่ไก่ ช็อกโกแลตชิพ น้ำตาล','#6B3F2A','#F1D9B5',true,1),
+('s3','single','Matcha White Choc','มัทฉะไวท์ช็อก','ชาเขียวมัทฉะญี่ปุ่น หอมละมุน คู่กับไวท์ช็อกโกแลตหวานมัน',28,1,40,array['wheat','milk','egg','soy'],'แป้งสาลี ผงมัทฉะ เนยแท้ ไวท์ช็อกโกแลต ไข่ไก่','#A9BD7A','#FFF3D6',false,2),
+('s4','single','Red Velvet Cream Cheese','เรดเวลเวท ครีมชีส','เนื้อนุ่มสีแดงสวย สอดไส้ครีมชีสเปรี้ยวหวานกำลังดี',30,1,35,array['wheat','milk','egg'],'แป้งสาลี เนยแท้ ครีมชีส โกโก้ ไข่ไก่ น้ำตาล','#B5413F','#FFF1DC',false,3),
+('s5','single','Oatmeal Raisin','โอ๊ตมีลลูกเกด','ข้าวโอ๊ตอบหอม ลูกเกดฉ่ำหวาน อบอุ่นแบบโฮมเมด',25,1,45,array['wheat','milk','egg'],'ข้าวโอ๊ต แป้งสาลี เนยแท้ ลูกเกด อบเชย ไข่ไก่','#C99A5B','#5A2E3A',false,4),
+('s6','single','Peanut Butter','เนยถั่ว','เนยถั่วเข้มข้น เค็มมันนิด ๆ ทานเพลินไม่รู้ตัว',25,1,30,array['wheat','milk','egg','nuts'],'แป้งสาลี เนยถั่ว เนยแท้ ไข่ไก่ น้ำตาลทรายแดง','#D6A04E','#8A5A2B',false,5),
+('b1','small','Classic Box','ช็อกโกแลตชิพ 4 ชิ้น','กล่องคุกกี้คลาสสิก 4 ชิ้น พกง่าย ทานคนเดียวกำลังดี',89,4,25,array['wheat','milk','egg','soy'],'Classic Chocolate Chip x4','#DDA864','#4A2A1A',true,6),
+('b2','small','Chocolate Lovers Box','ช็อกโกแลต 4 ชิ้น','ดับเบิลช็อก 2 + ช็อกโกแลตชิพ 2 สำหรับสายช็อกโกแลต',99,4,20,array['wheat','milk','egg','soy'],'Double Chocolate x2, Classic Chocolate Chip x2','#6B3F2A','#F1D9B5',false,7),
+('b3','small','Mini Mix Box','คละรส 4 ชิ้น','คละ 4 รสชาติยอดนิยม ลองครบในกล่องเดียว',109,4,20,array['wheat','milk','egg','soy','nuts'],'Classic, Double Chocolate, Matcha White Choc, Red Velvet','#A9BD7A','#FFF3D6',false,8),
+('g1','large','Assorted Gift Box','คละรส 12 ชิ้น','คละ 6 รสชาติ รสละ 2 ชิ้น แพ็กในกล่องพรีเมียมพร้อมริบบิ้น',250,12,18,array['wheat','milk','egg','soy','nuts'],'ทุกรสชาติในร้าน รสละ 2 ชิ้น','#DDA864','#4A2A1A',true,9),
+('g2','large','Chocolate Heaven Box','ช็อกโกแลต 12 ชิ้น','ดับเบิลช็อก ช็อกโกแลตชิพ และเรดเวลเวท รวม 12 ชิ้น',269,12,15,array['wheat','milk','egg','soy'],'Double Chocolate x4, Classic x4, Red Velvet x4','#6B3F2A','#F1D9B5',false,10),
+('g3','large','Premium Celebration Box','พรีเมียม 12 ชิ้น + การ์ด','กล่องของขวัญพรีเมียม แถมการ์ดอวยพรเขียนมือ เหมาะกับทุกโอกาสพิเศษ',320,12,10,array['wheat','milk','egg','soy','nuts'],'คละรส 12 ชิ้น พร้อมการ์ดอวยพร','#B5413F','#FFF1DC',false,11)
+on conflict (id) do nothing;

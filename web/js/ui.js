@@ -1,0 +1,161 @@
+/* ====== ตัวช่วย UI ====== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => `${Number(n).toLocaleString('th-TH')} บาท`;
+const price = n => `฿${Number(n).toLocaleString('th-TH')}`;
+const fmtDate = (iso, opt) => new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', opt || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDT = ts => new Date(ts).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+const go = h => { location.hash = h; };
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg;
+  $('#toastRoot').appendChild(el); setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+function openModal(html, cls = '') {
+  $('#modalRoot').innerHTML = `<div class="modal-back" data-act="modal-close-bg"><div class="modal ${cls}" role="dialog" aria-modal="true">
+    <button class="icon-btn modal-x" data-act="modal-close" aria-label="ปิด">✕</button>${html}</div></div>`;
+  document.body.classList.add('no-scroll');
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; document.body.classList.remove('no-scroll'); }
+
+/* ---- ฟอร์ม ---- */
+function field({ name, label, type = 'text', value = '', ph = '', req = true, attrs = '', hint = '' }) {
+  return `<label class="field"><span>${label}${req ? ' <b class="req">*</b>' : ''}</span>
+    <input name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" ${attrs} autocomplete="off">
+    ${hint ? `<small class="muted">${hint}</small>` : ''}<em class="err"></em></label>`;
+}
+function setErr(form, name, msg) {
+  const f = form.querySelector(`[name="${name}"]`); if (!f) return;
+  const wrap = f.closest('.field') || f.parentElement; wrap.classList.add('invalid');
+  const e = wrap.querySelector('.err'); if (e) e.textContent = msg;
+}
+function clearErrs(form) { $$('.invalid', form).forEach(x => x.classList.remove('invalid')); $$('.err', form).forEach(x => x.textContent = ''); }
+function firstErr(form) { const e = $('.invalid', form); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = $('input,select,textarea', e); i && i.focus({ preventScroll: true }); } }
+const fd = form => Object.fromEntries(new FormData(form).entries());
+
+/* ---- ฟอร์มที่อยู่ (ใช้ซ้ำทั้งโปรไฟล์ / เช็คเอาต์) ---- */
+function addrFields(p = '', v = {}, withLabel = false) {
+  return `${withLabel ? field({ name: p + 'label', label: 'ชื่อที่อยู่', value: v.label || '', ph: 'เช่น บ้าน, หอพัก, ที่ทำงาน' }) : ''}
+  <div class="grid2">
+    ${field({ name: p + 'first', label: 'ชื่อ', value: v.first || '', ph: 'ชื่อผู้รับ' })}
+    ${field({ name: p + 'last', label: 'นามสกุล', value: v.last || '', ph: 'นามสกุลผู้รับ' })}
+  </div>
+  ${field({ name: p + 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', value: v.phone || '', ph: '08X-XXX-XXXX', attrs: 'inputmode="tel" maxlength="12"' })}
+  ${field({ name: p + 'line', label: 'ที่อยู่ (บ้านเลขที่ ซอย ถนน อาคาร)', value: v.line || '', ph: 'เช่น 99/9 ซ.สุขใจ ถ.สุขุมวิท' })}
+  <div class="grid2">
+    ${field({ name: p + 'sub', label: 'แขวง/ตำบล', value: v.sub || '' })}
+    ${field({ name: p + 'dist', label: 'เขต/อำเภอ', value: v.dist || '' })}
+  </div>
+  <div class="grid2">
+    ${field({ name: p + 'prov', label: 'จังหวัด', value: v.prov || '' })}
+    ${field({ name: p + 'zip', label: 'รหัสไปรษณีย์', value: v.zip || '', attrs: 'inputmode="numeric" maxlength="5"' })}
+  </div>`;
+}
+function readAddr(form, p = '') {
+  const g = k => (form.querySelector(`[name="${p}${k}"]`)?.value || '').trim();
+  return { label: g('label'), first: g('first'), last: g('last'), phone: Store.cleanPhone(g('phone')), line: g('line'), sub: g('sub'), dist: g('dist'), prov: g('prov'), zip: g('zip') };
+}
+function validateAddr(form, p = '', withLabel = false) {
+  const a = readAddr(form, p); let ok = true;
+  const need = (k, msg) => { if (!a[k]) { setErr(form, p + k, msg); ok = false; } };
+  if (withLabel) need('label', 'กรุณาตั้งชื่อที่อยู่');
+  need('first', 'กรุณากรอกชื่อ'); need('last', 'กรุณากรอกนามสกุล');
+  if (!a.phone) { setErr(form, p + 'phone', 'กรุณากรอกเบอร์โทรศัพท์'); ok = false; } else if (!Store.validPhone(a.phone)) { setErr(form, p + 'phone', 'เบอร์โทรไม่ถูกต้อง (เช่น 0812345678)'); ok = false; }
+  need('line', 'กรุณากรอกที่อยู่'); need('sub', 'กรุณากรอกแขวง/ตำบล'); need('dist', 'กรุณากรอกเขต/อำเภอ'); need('prov', 'กรุณากรอกจังหวัด');
+  if (!a.zip) { setErr(form, p + 'zip', 'กรุณากรอกรหัสไปรษณีย์'); ok = false; } else if (!/^\d{5}$/.test(a.zip)) { setErr(form, p + 'zip', 'รหัสไปรษณีย์ต้องมี 5 หลัก'); ok = false; }
+  return ok;
+}
+const addrText = a => `${a.line} ${a.sub} ${a.dist} ${a.prov} ${a.zip}`;
+
+/* ---- การ์ดสินค้า ---- */
+function productCard(p) {
+  const out = p.stock <= 0;
+  const stockTag = out ? '<span class="tag tag-out">สินค้าหมด</span>' : p.stock <= 10 ? `<span class="tag tag-low">เหลือ ${p.stock} ${CATS[p.cat].unit}</span>` : '';
+  return `<article class="card product ${out ? 'is-out' : ''}">
+    <button class="p-art" data-act="p-detail" data-id="${p.id}" aria-label="ดูรายละเอียด ${esc(p.name)}">
+      ${p.best ? '<span class="tag tag-best">ขายดี</span>' : ''}${stockTag}
+      ${productArt(p)}
+    </button>
+    <div class="p-body">
+      <span class="p-cat">${CATS[p.cat].short}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
+      <h3 class="p-name">${esc(p.name)}</h3>
+      <p class="p-flavor">${esc(p.flavor)}</p>
+      <p class="p-desc">${esc(p.desc)}</p>
+      <div class="p-allergen">${p.allergens.map(a => `<span title="${ALLERGENS[a]}">${ALLERGENS[a].split(' ')[0]}</span>`).join('')}</div>
+      <div class="p-foot">
+        <div class="p-price">${price(p.price)}<small>/${CATS[p.cat].unit}</small></div>
+        <div class="p-buy">
+          <div class="qty" data-qty><button type="button" data-act="q-dec" aria-label="ลด">−</button><input value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" data-act="q-inc" aria-label="เพิ่ม">+</button></div>
+          <button class="btn btn-primary btn-sm" data-act="add" data-id="${p.id}" ${out ? 'disabled' : ''}>🛒 เพิ่ม</button>
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---- ตัวแสดงขั้นตอน ---- */
+function stepper(step) {
+  const s = ['ตะกร้า', 'ที่อยู่ & วันรับ', 'ชำระเงิน', 'แจ้งโอน', 'เสร็จสิ้น'];
+  return `<ol class="steps">${s.map((n, i) => `<li class="${i + 1 < step ? 'done' : ''} ${i + 1 === step ? 'now' : ''}"><i>${i + 1 < step ? '✓' : i + 1}</i><span>${n}</span></li>`).join('')}</ol>`;
+}
+
+/* ---- PromptPay QR ---- */
+function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) : (c << 1); c &= 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+function promptPayPayload(id, amount) {
+  let t = id.replace(/\D/g, ''); if (t.startsWith('0')) t = '66' + t.slice(1); t = t.padStart(13, '0');
+  const merchant = tlv('00', 'A000000677010111') + tlv('01', t);
+  let p = tlv('00', '01') + tlv('01', amount ? '12' : '11') + tlv('29', merchant) + tlv('53', '764') + (amount ? tlv('54', Number(amount).toFixed(2)) : '') + tlv('58', 'TH');
+  p += '6304'; return p + crc16(p);
+}
+function qrSVG(amount) {
+  if (typeof qrcode === 'undefined') return `<div class="qr-fallback">ไม่สามารถโหลด QR ได้<br>กรุณาโอนผ่านเลขบัญชีด้านข้าง</div>`;
+  const q = qrcode(0, 'M'); q.addData(promptPayPayload(SHOP.bank.promptpay, amount)); q.make();
+  return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+}
+
+/* ---- Header / Footer ---- */
+const ICON = {
+  phone: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  cart: '<svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>',
+  user: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+};
+
+function renderHeader() {
+  const u = Store.me(); const n = Store.cartCount();
+  const cur = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
+  const link = (h, t) => `<a href="#/${h}" class="${cur === h ? 'active' : ''}">${t}</a>`;
+  $('#siteHeader').innerHTML = `
+  <div class="topbar"><div class="wrap topbar-in">
+    <a class="top-phone" href="tel:${SHOP.phoneTel}" aria-label="โทรหาร้าน">${ICON.phone}<span>${SHOP.phoneDisplay}</span></a>
+    <nav class="top-links">
+      <a href="#/contact">ติดต่อร้าน</a>
+      ${u ? `<a href="#/profile">${ICON.user}<span>${esc(u.firstName)}</span></a>` : `<a href="#/login">เข้าสู่ระบบ</a>`}
+      <a href="#/cart" class="cart-link">${ICON.cart}<span class="hide-xs">ตะกร้า</span><b class="badge" id="cartBadge">${n}</b></a>
+    </nav>
+  </div></div>
+  <div class="mainbar"><div class="wrap mainbar-in">
+    <a class="brand" href="#/home">${Theme.logoHTML()}<span class="brand-text"><strong>${SHOP.name}</strong><small>${SHOP.tagline}</small></span></a>
+    <nav class="main-nav" id="mainNav">
+      ${link('home', 'หน้าแรก')}${link('products', 'สินค้าทั้งหมด')}${link('about', 'เกี่ยวกับเรา')}${link('contact', 'ติดต่อร้าน')}
+      ${u ? link('orders', 'คำสั่งซื้อของฉัน') : ''}${u && u.role === 'admin' ? link('admin', '⚙️ หลังบ้าน') : ''}
+      ${u ? '' : `<a href="#/signup" class="nav-cta">สมัครสมาชิก</a>`}
+    </nav>
+    <button class="burger" data-act="nav-toggle" aria-label="เมนู"><span></span><span></span><span></span></button>
+  </div></div>`;
+  $('#shipStrip').innerHTML = `<div class="wrap">🚚 <b>FREE SHIPPING</b> – จัดส่งฟรีทุกออเดอร์ ไม่มีขั้นต่ำ</div>`;
+  const b = $('#cartBadge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+}
+
+function renderFooter() {
+  $('#siteFooter').innerHTML = `<div class="wrap foot-grid">
+    <div><a class="brand light" href="#/home">${Theme.logoHTML()}<span class="brand-text"><strong>${SHOP.name}</strong><small>${SHOP.tagline}</small></span></a>
+      <p>คุกกี้โฮมเมด อบสดใหม่ทุกวัน คัดสรรวัตถุดิบคุณภาพเพื่อทุกช่วงเวลาพิเศษ</p></div>
+    <div><h4>เมนู</h4><a href="#/products">สินค้าทั้งหมด</a><a href="#/about">เกี่ยวกับเรา</a><a href="#/orders">คำสั่งซื้อของฉัน</a><a href="#/contact">ติดต่อร้าน</a></div>
+    <div><h4>ติดต่อ</h4><a href="tel:${SHOP.phoneTel}">☎ ${SHOP.phoneDisplay}</a><a href="${SHOP.lineUrl}" target="_blank" rel="noopener">💬 LINE ${SHOP.lineId}</a><span>🕘 ${SHOP.hours}</span></div>
+    <div><h4>บริการ</h4><span>🚚 จัดส่งฟรีทุกออเดอร์</span><span>🎁 แพ็กของขวัญ + การ์ดอวยพร</span><span>🔒 ชำระเงินปลอดภัย</span></div>
+  </div><div class="copy">© ${new Date().getFullYear()} ${SHOP.name} · Baked fresh &amp; made with love</div>`;
+}
