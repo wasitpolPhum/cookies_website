@@ -73,7 +73,7 @@ function boxSVG(p) {
     <rect x="${x0}" y="48" width="${w}" height="44" rx="5" style="fill:var(--primary)"/>
     <rect x="${x0}" y="48" width="${w}" height="9" rx="4" style="fill:var(--accent)"/>
     ${ribbon}
-    <text x="60" y="${big ? 82 : 80}" text-anchor="middle" font-family="Playfair Display,serif" font-size="6.5" style="fill:var(--bg)" textLength="${w - 26}" lengthAdjust="spacingAndGlyphs">THE COOKIE HOUSE</text>
+    <text x="60" y="${big ? 82 : 80}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="6.8" style="fill:var(--bg)" textLength="${w - 26}" lengthAdjust="spacingAndGlyphs">THE COOKIE HOUSE</text>
   </svg>`;
 }
 

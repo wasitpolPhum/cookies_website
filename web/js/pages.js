@@ -1,7 +1,7 @@
 /* ====== หน้าฝั่งลูกค้า ====== */
 const Pages = {};
 
-const sectionHead = (eyebrow, title, sub = '') => `<div class="sec-head"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+const sectionHead = (eyebrow, title, sub = '') => `<div class="sec-head"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><div class="orn" aria-hidden="true"><span></span><i>✦</i><span></span></div>${sub ? `<p>${sub}</p>` : ''}</div>`;
 
 /* ---------- หน้าแรก ---------- */
 Pages.home = () => {
@@ -19,7 +19,11 @@ Pages.home = () => {
       <div class="hero-badges"><span>🚚 FREE SHIPPING</span><span>🔥 อบสดใหม่ทุกวัน</span><span>🎁 แพ็กของขวัญได้</span></div>
     </div>
     <div class="hero-art">
-      <div class="hero-blob"></div>${hero}
+      <div class="hero-blob"></div>
+      <span class="hero-sparkle s1" aria-hidden="true">✦</span>
+      <span class="hero-sparkle s2" aria-hidden="true">✧</span>
+      <span class="hero-sparkle s3" aria-hidden="true">✦</span>
+      ${hero}
       <div class="ship-seal"><b>FREE</b><span>SHIPPING</span><small>ส่งฟรีทุกออเดอร์</small></div>
     </div>
   </div></section>
