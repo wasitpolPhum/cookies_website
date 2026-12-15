@@ -5,8 +5,8 @@ const SUPABASE_KEY = 'sb_publishable_SrbfntY0Kdqb5uZsr8gC_A_cYc_UudY';
 const SHOP = {
   name: 'THE COOKIE HOUSE',
   tagline: 'HOMEMADE WITH LOVE',
-  phoneDisplay: '08X-XXX-XXXX',   // เบอร์ที่แสดงซ้ายบนทุกหน้า
-  phoneTel: '0812345678',          // เบอร์จริงสำหรับกดโทร (ตัวอย่าง)
+  phoneDisplay: '082 669 4241',   // เบอร์ที่แสดงซ้ายบนทุกหน้า
+  phoneTel: '0826694241',          // เบอร์จริงสำหรับกดโทร
   lineId: '@cookiehouse',
   lineUrl: 'https://line.me/R/ti/p/@cookiehouse',
   hours: 'ทุกวัน อังคาร–อาทิตย์ 09:00 – 18:00 น. (หยุดวันจันทร์)',

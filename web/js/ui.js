@@ -10,6 +10,8 @@ const go = h => { location.hash = h; };
 
 /* ไอคอน SVG เส้นเรียบ (ไม่ใช้อิโมจิ) */
 const ICON = {
+  home: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+  grid: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   phone: '<svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
   cart: '<svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>',
   user: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
@@ -182,6 +184,16 @@ function renderHeader() {
     </div>
   </div></div>`;
   const strip = $('#shipStrip'); if (strip) strip.innerHTML = '';
+  const dock = $('#mobileDock');
+  if (dock) {
+    const dLink = (h, ico, t, badge = '') => `<a href="#/${h}" class="${cur === h ? 'active' : ''}">${ico}<span>${t}</span>${badge}</a>`;
+    dock.innerHTML =
+      dLink('home', ICON.home, 'หน้าแรก') +
+      dLink('products', ICON.grid, 'สินค้า') +
+      dLink('cart', ICON.cart, 'ตะกร้า', n > 0 ? `<b class="dock-badge">${n}</b>` : '') +
+      dLink('orders', ICON.box, 'ออเดอร์') +
+      dLink('contact', ICON.phone, 'ติดต่อ');
+  }
   const b = $('#cartBadge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
 

@@ -267,7 +267,11 @@ function setBusy(f, busy) { const b = $('button[type=submit], button:not([type])
 
 /* ---------- click ---------- */
 const A = {
-  'nav-toggle': () => $('#mainNav').classList.toggle('open'),
+  'nav-toggle': () => {
+    const nav = $('#mainNav'); const btn = $('.burger');
+    const open = nav.classList.toggle('open');
+    if (btn) btn.classList.toggle('is-open', open);
+  },
   'theme-close': () => { $('#themePanel').hidden = true; },
   'theme-preset': el => { Theme.save({ ...THEME_PRESETS[el.dataset.k] }); $('#themePanel')._render(); },
   'theme-reset': () => { DB.del('theme'); DB.del('logo'); Theme.apply(Theme.load()); $('#themePanel')._render(); renderHeader(); renderFooter(); },
