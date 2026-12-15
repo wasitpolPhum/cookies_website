@@ -83,14 +83,14 @@ function setupThemePanel() {
   const render = () => {
     const t = Theme.load();
     panel.innerHTML = `
-      <div class="tp-head"><strong>🎨 ปรับสี &amp; โลโก้</strong><button class="icon-btn" data-act="theme-close" aria-label="ปิด">✕</button></div>
+      <div class="tp-head"><strong>ปรับสี &amp; โลโก้</strong><button class="icon-btn" data-act="theme-close" aria-label="ปิด">${ICON.x}</button></div>
       <p class="muted sm">เลือกชุดสีสำเร็จรูป หรืออัปโหลดโลโก้แล้วให้เว็บดึงสีจากโลโก้ให้อัตโนมัติ</p>
       <div class="tp-presets">${Object.entries(THEME_PRESETS).map(([k, p]) => `<button class="swatch" data-act="theme-preset" data-k="${k}" title="${p.name}"><i style="background:${p.primary}"></i><i style="background:${p.accent}"></i><i style="background:${p.soft}"></i><em>${p.name}</em></button>`).join('')}</div>
       <div class="tp-colors">${keys.map(([k, n]) => `<label><span>${n}</span><input type="color" data-theme-key="${k}" value="${t[k]}"></label>`).join('')}</div>
       <div class="tp-logo">
-        <label class="btn btn-soft btn-sm" for="logoFile">📁 อัปโหลดโลโก้</label>
+        <label class="btn btn-soft btn-sm" for="logoFile">${ICON.upload} อัปโหลดโลโก้</label>
         <input id="logoFile" type="file" accept="image/*" hidden>
-        ${Theme.logo() ? `<button class="btn btn-ghost btn-sm" data-act="theme-extract">✨ ดึงสีจากโลโก้</button><button class="btn btn-ghost btn-sm" data-act="logo-remove">ลบโลโก้</button>` : ''}
+        ${Theme.logo() ? `<button class="btn btn-ghost btn-sm" data-act="theme-extract">ดึงสีจากโลโก้</button><button class="btn btn-ghost btn-sm" data-act="logo-remove">ลบโลโก้</button>` : ''}
       </div>
       <button class="btn btn-ghost btn-sm" data-act="theme-reset">รีเซ็ตเป็นค่าเริ่มต้น</button>`;
   };
@@ -109,7 +109,7 @@ function setupThemePanel() {
         const c = document.createElement('canvas'); const sc = Math.min(1, 400 / Math.max(img.width, img.height));
         c.width = img.width * sc; c.height = img.height * sc; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         const url = c.toDataURL('image/png'); DB.set('logo', url);
-        try { const t = await Theme.fromImage(url); Theme.save(t); toast('อัปโหลดโลโก้และปรับสีตามโลโก้แล้ว ✨'); } catch (er) { toast('อัปโหลดโลโก้แล้ว', 'ok'); }
+        try { const t = await Theme.fromImage(url); Theme.save(t); toast('อัปโหลดโลโก้และปรับสีตามโลโก้แล้ว'); } catch (er) { toast('อัปโหลดโลโก้แล้ว', 'ok'); }
         render(); renderHeader(); renderFooter();
       };
       img.src = rd.result;

@@ -56,7 +56,7 @@ let revealObs = null;
 function initEffects() {
   if (revealObs) revealObs.disconnect();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const targets = $$('.sec-head, .cat-card, .product, .feat, .how li, .rev, .promo, .cta-band, .order-card, .c-card, .about > *, .stat', $('#app'));
+  const targets = $$('.sec-head, .cat-card, .product, .feat, .how li, .rev, .promo, .cta-band, .order-card, .c-card, .stat', $('#app'));
   if (!targets.length) return;
   const groupCount = new WeakMap();
   targets.forEach(el => {
@@ -107,7 +107,7 @@ function flyToCart(el) {
   const b = target.getBoundingClientRect();
   const p = document.createElement('div');
   p.className = 'fly-cookie';
-  p.textContent = '🍪';
+  p.innerHTML = cookieSVG('#DDA864', '#4A2A1A', 5, 28);
   p.style.left = (a.left + a.width / 2 - 17) + 'px';
   p.style.top = (a.top + a.height / 2 - 17) + 'px';
   document.body.appendChild(p);
@@ -152,7 +152,7 @@ const A = {
   'theme-close': () => { $('#themePanel').hidden = true; },
   'theme-preset': el => { Theme.save({ ...THEME_PRESETS[el.dataset.k] }); $('#themePanel')._render(); },
   'theme-reset': () => { DB.del('theme'); DB.del('logo'); Theme.apply(Theme.load()); $('#themePanel')._render(); renderHeader(); renderFooter(); },
-  'theme-extract': async () => { try { Theme.save(await Theme.fromImage(Theme.logo())); toast('ปรับสีตามโลโก้แล้ว ✨'); $('#themePanel')._render(); } catch (e) { toast('ดึงสีจากโลโก้ไม่สำเร็จ', 'err'); } },
+  'theme-extract': async () => { try { Theme.save(await Theme.fromImage(Theme.logo())); toast('ปรับสีตามโลโก้แล้ว'); $('#themePanel')._render(); } catch (e) { toast('ดึงสีจากโลโก้ไม่สำเร็จ', 'err'); } },
   'logo-remove': () => { DB.del('logo'); $('#themePanel')._render(); renderHeader(); renderFooter(); },
   'modal-close': () => closeModal(),
   'modal-close-bg': (el, e) => { if (e.target === el) closeModal(); },
@@ -160,7 +160,7 @@ const A = {
   'q-dec': el => { const i = $('input', el.closest('.qty')); i.value = Math.max(1, (+i.value || 1) - 1); },
   'add': el => {
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i.value) || 1);
-    if (Store.addToCart(el.dataset.id, qty)) { flyToCart(el); toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit} 🛒`); i.value = 1; }
+    if (Store.addToCart(el.dataset.id, qty)) { flyToCart(el); toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit}`); i.value = 1; }
   },
   'p-detail': el => openProduct(el.dataset.id),
   'cart-inc': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
@@ -183,8 +183,8 @@ const A = {
   'logout': async () => { await Store.logout(); renderHeader(); toast('ออกจากระบบแล้ว'); go('#/home'); },
   'forgot': () => {
     openModal(`<h3>ลืมรหัสผ่าน</h3><p class="muted">หากลืมรหัสผ่าน กรุณาติดต่อร้านเพื่อรีเซ็ตรหัสผ่านให้ค่ะ</p>
-      <div class="row-gap mt-s"><a class="btn btn-primary" href="tel:${SHOP.phoneTel}">☎ ${SHOP.phoneDisplay}</a>
-      <a class="btn btn-soft" href="${SHOP.lineUrl}" target="_blank" rel="noopener">💬 LINE ${SHOP.lineId}</a></div>`, 'sm');
+      <div class="row-gap mt-s"><a class="btn btn-primary" href="tel:${SHOP.phoneTel}">${ICON.phone} ${SHOP.phoneDisplay}</a>
+      <a class="btn btn-soft" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat} LINE ${SHOP.lineId}</a></div>`, 'sm');
   },
   'addr-new': () => openAddrModal(),
   'addr-edit': el => openAddrModal(el.dataset.id),
@@ -234,7 +234,7 @@ const FORMS = {
         const r = await Store.register(d);
         setBusy(otpForm, false);
         if (r.error) { closeModal(); setErr(f, 'phone', r.error); toast(r.error, 'err'); return; }
-        closeModal(); renderHeader(); toast(`ยินดีต้อนรับคุณ ${d.firstName} 🎉`); afterLogin();
+        closeModal(); renderHeader(); toast(`ยินดีต้อนรับคุณ ${d.firstName}`); afterLogin();
       }
     });
   },
@@ -247,7 +247,7 @@ const FORMS = {
     const r = await Store.login(d.phone, d.password);
     setBusy(f, false);
     if (r.error) { setErr(f, 'password', r.error); return; }
-    renderHeader(); toast(`สวัสดีคุณ ${r.user.firstName} 👋 ดึงโปรไฟล์ของคุณแล้ว`);
+    renderHeader(); toast(`สวัสดีคุณ ${r.user.firstName} ดึงโปรไฟล์ของคุณแล้ว`);
     if (r.user.role === 'admin' && !DB.get('next')) go('#/admin'); else afterLogin();
   },
   async profileForm(f) {
@@ -259,7 +259,7 @@ const FORMS = {
     const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim() });
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
-    renderHeader(); toast('บันทึกโปรไฟล์แล้ว ✓');
+    renderHeader(); toast('บันทึกโปรไฟล์แล้ว');
   },
   async addrForm(f) {
     clearErrs(f); if (!validateAddr(f, '', true)) return firstErr(f);
@@ -268,7 +268,7 @@ const FORMS = {
     const r = await Store.saveAddress(a, id);
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
-    closeModal(); toast('บันทึกที่อยู่แล้ว ✓'); route();
+    closeModal(); toast('บันทึกที่อยู่แล้ว'); route();
   },
   async reviewForm(f) {
     const d = fd(f); if (!d.text.trim()) return;
@@ -276,7 +276,7 @@ const FORMS = {
     const r = await Store.addReview(f.dataset.id, +d.rating, d.text.trim());
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
-    toast('ขอบคุณสำหรับรีวิว ⭐'); openProduct(f.dataset.id);
+    toast('ขอบคุณสำหรับรีวิว'); openProduct(f.dataset.id);
   },
   async contactForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
@@ -288,7 +288,7 @@ const FORMS = {
     const r = await Store.sendMessage(d);
     setBusy(f, false);
     if (r.error) { toast('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่', 'err'); return; }
-    f.reset(); toast('ส่งข้อความถึงร้านแล้ว เราจะติดต่อกลับโดยเร็ว 💌');
+    f.reset(); toast('ส่งข้อความถึงร้านแล้ว เราจะติดต่อกลับโดยเร็ว');
   },
   async checkoutForm(f) {
     clearErrs(f); $('#dateErr').textContent = ''; $('#timeErr').textContent = '';

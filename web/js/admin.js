@@ -6,11 +6,11 @@ Pages.admin = () => {
   if (!u || u.role !== 'admin') { toast('ต้องเข้าสู่ระบบด้วยบัญชีแอดมิน', 'err'); DB.set('next', '#/admin'); go('#/login'); return ''; }
   const onlineCount = Store.onlineUsers().length;
   const tabs = [
-    ['dash', '📊 ภาพรวม'],
-    ['members', `👥 สมาชิก & ออนไลน์ (${onlineCount})`],
-    ['orders', '🧾 คำสั่งซื้อ'],
-    ['products', '🍪 สินค้า & สต็อก'],
-    ['slots', '🗓 วันรับสินค้า']
+    ['dash', 'ภาพรวม'],
+    ['members', `สมาชิก & ออนไลน์ (${onlineCount})`],
+    ['orders', 'คำสั่งซื้อ'],
+    ['products', 'สินค้า & สต็อก'],
+    ['slots', 'วันรับสินค้า']
   ];
   const body = { dash: adminDash, members: adminMembers, orders: adminOrders, products: adminProducts, slots: adminSlots }[adminTab]();
   return `<section class="page-head"><div class="wrap"><span class="eyebrow">Admin Dashboard · Supabase Live</span><h1>หลังบ้านเจ้าของร้าน</h1></div></section>
@@ -48,7 +48,7 @@ function adminMembers() {
     return ({ home: 'หน้าแรก', products: 'สินค้า', cart: 'ตะกร้า', checkout: 'เช็คเอาต์', payment: 'ชำระเงิน', upload: 'แจ้งโอน', orders: 'คำสั่งซื้อ', order: 'ดูออเดอร์', profile: 'โปรไฟล์', contact: 'ติดต่อร้าน', admin: 'หลังบ้าน' })[k] || k;
   };
   return `<div class="card pad">
-    <div class="row-between"><h3><span class="dot-live"></span> กำลังล็อกอินใช้งานอยู่ตอนนี้ (${online.length} คน)</h3><button class="btn btn-soft btn-sm" data-act="admin-refresh">🔄 รีเฟรช</button></div>
+    <div class="row-between"><h3><span class="dot-live"></span> กำลังล็อกอินใช้งานอยู่ตอนนี้ (${online.length} คน)</h3><button class="btn btn-soft btn-sm" data-act="admin-refresh">${ICON.refresh} รีเฟรช</button></div>
     ${online.length ? `<div class="online-list">${online.map(u => `<div class="online-pill">
       <span class="dot-live"></span>
       <div><b>${esc(u.name || 'ไม่ระบุชื่อ')}</b> ${u.role === 'admin' ? '<span class="status info">แอดมิน</span>' : ''}
@@ -79,17 +79,17 @@ function adminOrders() {
   return `<div class="chips filter">${f.map(([k, t]) => `<button class="chip-btn ${adminFilter === k ? 'on' : ''}" data-act="admin-filter" data-k="${k}">${t}</button>`).join('')}</div>
   ${os.length ? os.map(o => `<div class="card pad admin-order">
     <div class="row-between" data-act="admin-open" data-id="${o.id}" style="cursor:pointer">
-      <div><b>${o.id}</b> · ${esc(o.customer)} <small class="muted">${esc(o.phone)}</small><br><small>🗓 รับ ${fmtDate(o.pickup.date, { day: 'numeric', month: 'short' })} ${esc(o.pickup.time)} · ${o.items.reduce((n, i) => n + i.qty, 0)} รายการ</small></div>
+      <div><b>${o.id}</b> · ${esc(o.customer)} <small class="muted">${esc(o.phone)}</small><br><small class="ico-label">${ICON.calendar} รับ ${fmtDate(o.pickup.date, { day: 'numeric', month: 'short' })} ${esc(o.pickup.time)} · ${o.items.reduce((n, i) => n + i.qty, 0)} รายการ</small></div>
       <div class="oc-right"><span class="status ${STATUS[o.status].tone}">${STATUS[o.status].label}</span><b>${money(o.total)}</b></div></div>
     ${adminOpen === o.id ? `<div class="admin-detail"><div class="grid2">
       <div>${o.items.map(i => `<div class="row-between"><span>${esc(i.name)} ×${i.qty}</span><span>${money(i.qty * i.price)}</span></div>`).join('')}
         ${o.discount ? `<div class="row-between disc"><span>ส่วนลด ${esc(o.coupon)}</span><span>−${money(o.discount)}</span></div>` : ''}
         <div class="row-between"><span>ค่าจัดส่ง</span><span class="free">ฟรี</span></div><div class="row-between total"><b>รวม</b><b>${money(o.total)}</b></div>
         <p class="sm"><b>ที่อยู่:</b> ${esc(o.address.first)} ${esc(o.address.last)} ${esc(o.address.phone)}<br>${esc(addrText(o.address))}</p>${o.note ? `<p class="sm"><b>หมายเหตุ:</b> ${esc(o.note)}</p>` : ''}</div>
-      <div>${o.slip ? `<b>สลิป</b> (แจ้งยอด ${money(o.slip.amount)} ${Math.abs(o.slip.amount - o.total) < 0.01 ? '✅ ตรง' : '⚠️ ไม่ตรง'})<br>${Store.slipUrlCached(o.slip.path) ? `<img class="slip-img" src="${Store.slipUrlCached(o.slip.path)}" alt="สลิป">` : '<p class="muted sm">กำลังโหลดสลิป...</p>'}` : '<p class="muted">ยังไม่มีสลิป</p>'}</div></div>
+      <div>${o.slip ? `<b>สลิป</b> (แจ้งยอด ${money(o.slip.amount)} ${Math.abs(o.slip.amount - o.total) < 0.01 ? '– ยอดตรง' : '– ยอดไม่ตรง'})<br>${Store.slipUrlCached(o.slip.path) ? `<img class="slip-img" src="${Store.slipUrlCached(o.slip.path)}" alt="สลิป">` : '<p class="muted sm">กำลังโหลดสลิป...</p>'}` : '<p class="muted">ยังไม่มีสลิป</p>'}</div></div>
       <div class="row-gap mt-s">
-        ${o.status === 'review' || o.status === 'pending' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="paid">✅ ยืนยันยอด (เตรียมจัดส่ง)</button>` : ''}
-        ${o.status === 'paid' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="delivered">📦 ส่งมอบแล้ว</button>` : ''}
+        ${o.status === 'review' || o.status === 'pending' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="paid">${ICON.check} ยืนยันยอด (เตรียมจัดส่ง)</button>` : ''}
+        ${o.status === 'paid' ? `<button class="btn btn-primary btn-sm" data-act="admin-status" data-id="${o.id}" data-s="delivered">${ICON.box} ส่งมอบแล้ว</button>` : ''}
         ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn btn-ghost btn-sm" data-act="admin-status" data-id="${o.id}" data-s="cancelled">ยกเลิกออเดอร์</button>` : ''}
       </div></div>` : ''}
   </div>`).join('') : '<p class="empty">ไม่มีคำสั่งซื้อ</p>'}`;
