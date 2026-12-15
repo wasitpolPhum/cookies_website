@@ -82,17 +82,24 @@ const State = {
 const Store = {
   cleanPhone(p) { return String(p || '').replace(/[\s-]/g, ''); },
   validPhone(p) { return /^0\d{8,9}$/.test(Store.cleanPhone(p)); },
+  validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim()); },
   phoneEmail(p) { return `${Store.cleanPhone(p)}@phone.cookiehouse.shop`; },
   isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
 
   /* ---- เริ่มต้นโหลดข้อมูลจาก Supabase ---- */
   async init() {
     await Promise.all([Store.loadProducts(), Store.loadSlots(), Store.refreshMe(false)]);
-    sb.auth.onAuthStateChange((event) => {
+    sb.auth.onAuthStateChange(async (event) => {
       if (event === 'SIGNED_OUT') {
         Store.stopPresence();
         State.user = null; State.orders = []; State.members = []; State.messages = [];
         renderHeader();
+      } else if (event === 'SIGNED_IN' && !State.user) {
+        await Store.refreshMe(true);
+        closeModal(); renderHeader();
+        if (typeof window._onAuthReady === 'function') window._onAuthReady();
+      } else if (event === 'PASSWORD_RECOVERY') {
+        if (typeof window._onPasswordRecovery === 'function') window._onPasswordRecovery();
       }
     });
     State.ready = true;
@@ -163,6 +170,7 @@ const Store = {
       firstName: prof?.first_name || u.user_metadata?.first_name || '',
       lastName: prof?.last_name || u.user_metadata?.last_name || '',
       phone: prof?.phone || u.user_metadata?.phone || '',
+      email: prof?.email || (u.email && !u.email.endsWith('@phone.cookiehouse.shop') ? u.email : ''),
       role: u.app_metadata?.role === 'admin' ? 'admin' : 'customer',
       addresses: (addrs || []).map(mapAddress),
       lastLoginAt: prof?.last_login_at || null
@@ -173,42 +181,97 @@ const Store = {
     await Store.startPresence();
     return State.user;
   },
-  async register({ firstName, lastName, phone, password }) {
-    const clean = Store.cleanPhone(phone);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-        body: JSON.stringify({ firstName, lastName, phone: clean, password })
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (body.error === 'phone_taken') return { error: 'เบอร์โทรนี้สมัครสมาชิกแล้ว' };
-        if (body.error === 'invalid_phone') return { error: 'เบอร์โทรไม่ถูกต้อง' };
-        if (body.error === 'invalid_password') return { error: 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร' };
-        return { error: 'สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่' };
+  async register({ firstName, lastName, phone, email, password }) {
+    const cleanPhone = Store.cleanPhone(phone);
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const { data, error } = await sb.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: {
+        data: { first_name: firstName, last_name: lastName, phone: cleanPhone },
+        emailRedirectTo: location.origin + '/'
       }
-      return await Store.login(clean, password);
-    } catch (e) {
-      return { error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่' };
+    });
+    if (error) {
+      const m = error.message || '';
+      if (/already|exists|registered/i.test(m)) return { error: 'อีเมลนี้สมัครสมาชิกแล้ว กรุณาเข้าสู่ระบบ', field: 'email' };
+      if (/Database error saving new user/i.test(m)) return { error: 'เบอร์โทรศัพท์นี้ถูกใช้สมัครสมาชิกแล้ว', field: 'phone' };
+      if (/rate limit|security purposes/i.test(m)) return { error: 'ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' };
+      if (/invalid.*email/i.test(m)) return { error: 'รูปแบบอีเมลไม่ถูกต้อง', field: 'email' };
+      return { error: 'สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่' };
     }
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return { error: 'อีเมลนี้สมัครสมาชิกแล้ว กรุณาเข้าสู่ระบบ', field: 'email' };
+    }
+    if (data?.session) {
+      const user = await Store.refreshMe(true);
+      return { user, needsVerify: false };
+    }
+    return { needsVerify: true, email: cleanEmail };
   },
-  async login(phone, password) {
-    const { error } = await sb.auth.signInWithPassword({ email: Store.phoneEmail(phone), password });
-    if (error) return { error: 'เบอร์โทรหรือรหัสผ่านไม่ถูกต้อง' };
+  async verifySignupOtp(email, token) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const code = String(token || '').replace(/\s+/g, '');
+    const { error } = await sb.auth.verifyOtp({ email: cleanEmail, token: code, type: 'signup' });
+    if (error) {
+      const m = error.message || '';
+      if (/expired/i.test(m)) return { error: 'รหัสยืนยันหมดอายุแล้ว กรุณากดส่งรหัสอีกครั้ง' };
+      return { error: 'รหัสยืนยันไม่ถูกต้อง กรุณาตรวจสอบในอีเมลอีกครั้ง' };
+    }
     const user = await Store.refreshMe(true);
     return { user };
+  },
+  async resendSignupOtp(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email: cleanEmail,
+      options: { emailRedirectTo: location.origin + '/' }
+    });
+    if (error) {
+      if (/rate limit|security purposes/i.test(error.message || '')) return { error: 'กรุณารอสักครู่ก่อนขอส่งรหัสใหม่อีกครั้ง' };
+      return { error: 'ส่งรหัสไม่สำเร็จ กรุณาลองใหม่' };
+    }
+    return { ok: true };
+  },
+  async login(identifier, password) {
+    const raw = String(identifier || '').trim();
+    const email = raw.includes('@') ? raw.toLowerCase() : Store.phoneEmail(raw);
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (/not confirmed/i.test(error.message || '')) {
+        return { unconfirmed: true, email, error: 'อีเมลนี้ยังไม่ได้ยืนยันตัวตน กรุณากรอกรหัสยืนยันจากอีเมล' };
+      }
+      return { error: 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง' };
+    }
+    const user = await Store.refreshMe(true);
+    return { user };
+  },
+  async resetPasswordEmail(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(String(email || '').trim().toLowerCase(), {
+      redirectTo: location.origin + '/'
+    });
+    if (error) return { error: 'ส่งอีเมลรีเซ็ตรหัสผ่านไม่สำเร็จ กรุณาลองใหม่' };
+    return { ok: true };
+  },
+  async updatePassword(password) {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return { error: 'เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่' };
+    return { ok: true };
   },
   async logout() {
     Store.stopPresence();
     await sb.auth.signOut();
     State.user = null; State.orders = []; State.members = []; State.messages = [];
   },
-  async updateProfile({ firstName, lastName }) {
+  async updateProfile({ firstName, lastName, phone }) {
     if (!State.user) return { error: 'กรุณาเข้าสู่ระบบ' };
-    const { error } = await sb.from('profiles').update({ first_name: firstName, last_name: lastName }).eq('id', State.user.id);
-    if (error) return { error: 'บันทึกโปรไฟล์ไม่สำเร็จ' };
+    const patch = { first_name: firstName, last_name: lastName };
+    if (phone && State.user.email) patch.phone = Store.cleanPhone(phone);
+    const { error } = await sb.from('profiles').update(patch).eq('id', State.user.id);
+    if (error) return { error: error.code === '23505' ? 'เบอร์โทรศัพท์นี้ถูกใช้งานแล้ว' : 'บันทึกโปรไฟล์ไม่สำเร็จ' };
     State.user.firstName = firstName; State.user.lastName = lastName;
+    if (patch.phone) State.user.phone = patch.phone;
     Store.trackPage();
     return { ok: true };
   },

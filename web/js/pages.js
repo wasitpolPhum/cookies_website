@@ -200,35 +200,74 @@ const authShell = (title, sub, body, foot) => `<section class="auth"><div class=
   <div class="auth-art"><div>${cookieSVG('#DDA864', '#4A2A1A', 5, 180)}</div><h2>${SHOP.name}</h2><p>สมัครสมาชิกครั้งเดียว<br>ระบบจำโปรไฟล์และที่อยู่ให้ ไม่ต้องกรอกซ้ำ</p></div>
   <div class="card pad auth-card"><h1>${title}</h1><p class="muted">${sub}</p>${body}<div class="auth-foot">${foot}</div></div></div></section>`;
 
-Pages.signup = () => Store.me() ? (go('#/profile'), '') : authShell('สมัครสมาชิก', 'กรอกข้อมูลเพื่อสร้างบัญชี และให้ร้านจำโปรไฟล์ของคุณ', `
+Pages.signup = () => Store.me() ? (go('#/profile'), '') : authShell('สมัครสมาชิก', 'กรอกข้อมูลเพื่อสร้างบัญชี และยืนยันตัวตนด้วยรหัสที่ส่งทางอีเมล', `
   <form id="signupForm" novalidate>
     <div class="grid2">${field({ name: 'firstName', label: 'ชื่อ' })}${field({ name: 'lastName', label: 'นามสกุล' })}</div>
-    ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', ph: '08X-XXX-XXXX', attrs: 'inputmode="tel" maxlength="12"', hint: 'ใช้เป็นชื่อผู้ใช้ และรับรหัส OTP ยืนยันตัวตน' })}
+    ${field({ name: 'email', label: 'อีเมล', type: 'email', ph: 'name@example.com', attrs: 'inputmode="email" autocomplete="email"', hint: 'ระบบจะส่งรหัสยืนยันตัวตนไปยังอีเมลนี้' })}
+    ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', ph: '08X-XXX-XXXX', attrs: 'inputmode="tel" maxlength="12"', hint: 'ใช้สำหรับติดต่อจัดส่งและจำโปรไฟล์ของคุณ' })}
     ${field({ name: 'password', label: 'รหัสผ่าน', type: 'password', hint: 'อย่างน้อย 6 ตัวอักษร' })}
     ${field({ name: 'password2', label: 'ยืนยันรหัสผ่าน', type: 'password' })}
     <label class="check"><input type="checkbox" name="agree"> <span>ยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว</span></label><em class="err" data-for="agree"></em>
-    <button class="btn btn-primary btn-block btn-lg">สมัครสมาชิก</button>
+    <button class="btn btn-primary btn-block btn-lg">สมัครสมาชิก &amp; ส่งรหัสยืนยันทางอีเมล</button>
   </form>`, 'มีบัญชีอยู่แล้ว? <a href="#/login">เข้าสู่ระบบ</a>');
 
 Pages.login = () => Store.me() ? (go('#/home'), '') : authShell('เข้าสู่ระบบ', 'ยินดีต้อนรับกลับมา ดึงโปรไฟล์และที่อยู่เดิมของคุณขึ้นมาให้ทันที', `
   <form id="loginForm" novalidate>
-    ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', ph: '08X-XXX-XXXX', attrs: 'inputmode="tel" maxlength="12"' })}
+    ${field({ name: 'identifier', label: 'อีเมล หรือ เบอร์โทรศัพท์', type: 'text', ph: 'name@example.com หรือ 08X-XXX-XXXX', attrs: 'autocomplete="username"' })}
     ${field({ name: 'password', label: 'รหัสผ่าน', type: 'password' })}
     <div class="right"><a href="#" data-act="forgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn btn-primary btn-block btn-lg">เข้าสู่ระบบ</button>
   </form>
   <p class="demo-note">บัญชีแอดมินสาธิต: <b>${ADMIN_DEMO.phone}</b> / <b>${ADMIN_DEMO.password}</b></p>`, 'ยังไม่มีบัญชี? <a href="#/signup">สมัครสมาชิก</a>');
 
-function openOtp({ title, phone, extra = '', onOk }) {
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
-  openModal(`<h3>${title}</h3><p class="muted">ส่งรหัส OTP 6 หลักไปที่ <b>${esc(phone)}</b></p>
-    <div class="demo-otp">โหมดสาธิต: รหัส OTP ของคุณคือ <b>${otp}</b></div>
-    <form id="otpForm" novalidate>${field({ name: 'otp', label: 'รหัส OTP', attrs: 'inputmode="numeric" maxlength="6"' })}${extra}
-    <button class="btn btn-primary btn-block">ยืนยัน</button></form>`, 'sm');
-  $('#otpForm').addEventListener('submit', e => {
-    e.preventDefault(); const f = e.target; clearErrs(f); const d = fd(f);
-    if (d.otp !== otp) { setErr(f, 'otp', 'รหัส OTP ไม่ถูกต้อง'); return; }
-    onOk(f, d);
+function openEmailVerifyModal(email) {
+  let cooldown = 60;
+  let cdTimer = null;
+  openModal(`<h3>ยืนยันตัวตนทางอีเมล</h3>
+    <p class="muted">ส่งรหัสยืนยันตัวตนไปที่ <b>${esc(email)}</b> แล้ว</p>
+    <p class="muted sm mt-s">กรุณาตรวจสอบกล่องขาเข้าหรือโฟลเดอร์สแปม แล้วนำรหัสตัวเลขที่ได้รับมากรอกด้านล่าง</p>
+    <form id="emailOtpForm" data-email="${esc(email)}" novalidate class="mt-s">
+      ${field({ name: 'otp', label: 'รหัสยืนยันจากอีเมล', ph: 'กรอกรหัส 6–8 หลัก', attrs: 'inputmode="numeric" maxlength="8" autocomplete="one-time-code"' })}
+      <button class="btn btn-primary btn-block btn-lg">ยืนยันรหัส</button>
+      <button type="button" class="btn btn-ghost btn-block" id="resendOtpBtn" disabled>ส่งรหัสอีกครั้ง (60s)</button>
+    </form>`, 'sm');
+
+  const btn = $('#resendOtpBtn');
+  const startTimer = () => {
+    cooldown = 60;
+    if (cdTimer) clearInterval(cdTimer);
+    btn.disabled = true;
+    btn.textContent = `ส่งรหัสอีกครั้ง (${cooldown}s)`;
+    cdTimer = setInterval(() => {
+      if (!document.body.contains(btn)) { clearInterval(cdTimer); return; }
+      cooldown--;
+      if (cooldown <= 0) { clearInterval(cdTimer); btn.disabled = false; btn.textContent = 'ส่งรหัสอีกครั้ง'; }
+      else btn.textContent = `ส่งรหัสอีกครั้ง (${cooldown}s)`;
+    }, 1000);
+  };
+  startTimer();
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const r = await Store.resendSignupOtp(email);
+    if (r.error) { toast(r.error, 'err'); btn.disabled = false; return; }
+    toast('ส่งรหัสยืนยันไปที่อีเมลอีกครั้งแล้ว');
+    startTimer();
+  });
+
+  $('#emailOtpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target; clearErrs(f);
+    const code = (fd(f).otp || '').replace(/\s+/g, '');
+    if (!/^\d{6,8}$/.test(code)) { setErr(f, 'otp', 'กรุณากรอกรหัสตัวเลข 6–8 หลักที่ได้รับทางอีเมล'); return; }
+    setBusy(f, true);
+    const r = await Store.verifySignupOtp(email, code);
+    setBusy(f, false);
+    if (r.error) { setErr(f, 'otp', r.error); return; }
+    if (cdTimer) clearInterval(cdTimer);
+    closeModal(); renderHeader();
+    toast(`ยืนยันอีเมลสำเร็จ ยินดีต้อนรับคุณ ${r.user?.firstName || ''}`);
+    afterLogin();
   });
 }
 
@@ -430,7 +469,8 @@ Pages.profile = () => {
     <div class="card pad"><h3>ข้อมูลส่วนตัว</h3>
       <form id="profileForm" novalidate>
         <div class="grid2">${field({ name: 'firstName', label: 'ชื่อ', value: u.firstName })}${field({ name: 'lastName', label: 'นามสกุล', value: u.lastName })}</div>
-        ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', value: u.phone, req: false, attrs: 'readonly', hint: 'ใช้เป็นชื่อผู้ใช้สำหรับเข้าสู่ระบบ' })}
+        ${u.email ? field({ name: 'email', label: 'อีเมล', type: 'email', value: u.email, req: false, attrs: 'readonly', hint: 'อีเมลที่ยืนยันตัวตนแล้ว' }) : ''}
+        ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', value: u.phone, req: !!u.email, attrs: u.email ? 'inputmode="tel" maxlength="12"' : 'readonly', hint: u.email ? 'ใช้สำหรับติดต่อจัดส่ง' : 'ใช้เป็นชื่อผู้ใช้สำหรับเข้าสู่ระบบ' })}
         <button class="btn btn-primary">บันทึกโปรไฟล์</button>
       </form>
       <hr><div class="row-gap"><a class="btn btn-soft" href="#/orders">${ICON.box} ประวัติการสั่งซื้อ</a><button class="btn btn-ghost" data-act="logout">ออกจากระบบ</button></div>

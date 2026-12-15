@@ -62,7 +62,7 @@ function adminMembers() {
       const on = Store.isOnline(m.id);
       return `<tr>
         <td>${on ? '<span class="status ok"><span class="dot-live"></span> ออนไลน์</span>' : '<span class="status">ออฟไลน์</span>'}</td>
-        <td><b>${esc(m.first_name)} ${esc(m.last_name)}</b></td>
+        <td><b>${esc(m.first_name)} ${esc(m.last_name)}</b>${m.email ? `<br><small class="muted">${esc(m.email)}</small>` : ''}</td>
         <td>${esc(m.phone)}</td>
         <td>${fmtIso(m.last_login_at)}</td>
         <td>${fmtIso(m.last_seen)}</td>

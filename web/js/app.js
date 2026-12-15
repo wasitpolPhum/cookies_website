@@ -262,6 +262,21 @@ window._onPresenceUpdate = () => {
   }
 };
 
+window._onAuthReady = () => {
+  toast(`ยืนยันอีเมลและเข้าสู่ระบบแล้ว`);
+  const cur = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
+  if (cur === 'signup' || cur === 'login') afterLogin(); else route();
+};
+window._onPasswordRecovery = () => {
+  openModal(`<h3>ตั้งรหัสผ่านใหม่</h3>
+    <p class="muted">กรอกรหัสผ่านใหม่ที่ต้องการใช้งาน</p>
+    <form id="resetPwForm" novalidate class="mt-s">
+      ${field({ name: 'password', label: 'รหัสผ่านใหม่', type: 'password', hint: 'อย่างน้อย 6 ตัวอักษร' })}
+      ${field({ name: 'password2', label: 'ยืนยันรหัสผ่านใหม่', type: 'password' })}
+      <button class="btn btn-primary btn-block">บันทึกรหัสผ่านใหม่</button>
+    </form>`, 'sm');
+};
+
 function afterLogin() { const n = DB.get('next', null); DB.del('next'); go(n || '#/home'); }
 function setBusy(f, busy) { const b = $('button[type=submit], button:not([type])', f); if (b) b.disabled = busy; }
 
@@ -312,9 +327,12 @@ const A = {
   },
   'logout': async () => { await Store.logout(); renderHeader(); toast('ออกจากระบบแล้ว'); go('#/home'); },
   'forgot': () => {
-    openModal(`<h3>ลืมรหัสผ่าน</h3><p class="muted">หากลืมรหัสผ่าน กรุณาติดต่อร้านเพื่อรีเซ็ตรหัสผ่านให้ค่ะ</p>
-      <div class="row-gap mt-s"><a class="btn btn-primary" href="tel:${SHOP.phoneTel}">${ICON.phone} ${SHOP.phoneDisplay}</a>
-      <a class="btn btn-soft" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat} LINE ${SHOP.lineId}</a></div>`, 'sm');
+    openModal(`<h3>ลืมรหัสผ่าน</h3><p class="muted">กรอกอีเมลที่สมัครสมาชิก ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ทางอีเมล</p>
+      <form id="forgotForm" novalidate class="mt-s">
+        ${field({ name: 'email', label: 'อีเมล', type: 'email', ph: 'name@example.com' })}
+        <button class="btn btn-primary btn-block">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
+      </form>
+      <p class="muted sm mt-s">หรือติดต่อร้าน: <a href="tel:${SHOP.phoneTel}">${SHOP.phoneDisplay}</a> · <a href="${SHOP.lineUrl}" target="_blank" rel="noopener">LINE ${SHOP.lineId}</a></p>`, 'sm');
   },
   'addr-new': () => openAddrModal(),
   'addr-edit': el => openAddrModal(el.dataset.id),
@@ -355,44 +373,76 @@ document.addEventListener('keydown', e => {
 /* ---------- submit ---------- */
 const FORMS = {
   async signupForm(f) {
-    clearErrs(f); const d = fd(f); let ok = true; d.phone = Store.cleanPhone(d.phone); d.firstName = d.firstName.trim(); d.lastName = d.lastName.trim();
+    clearErrs(f); const d = fd(f); let ok = true;
+    d.phone = Store.cleanPhone(d.phone); d.firstName = d.firstName.trim(); d.lastName = d.lastName.trim(); d.email = (d.email || '').trim().toLowerCase();
     if (!d.firstName) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
     if (!d.lastName) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
+    if (!Store.validEmail(d.email)) { setErr(f, 'email', 'กรุณากรอกอีเมลให้ถูกต้อง (เช่น name@example.com)'); ok = false; }
     if (!Store.validPhone(d.phone)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 0812345678)'); ok = false; }
     if ((d.password || '').length < 6) { setErr(f, 'password', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); ok = false; }
     if (d.password !== d.password2) { setErr(f, 'password2', 'รหัสผ่านไม่ตรงกัน'); ok = false; }
     if (!d.agree) { $('[data-for=agree]', f).textContent = 'กรุณายอมรับเงื่อนไข'; ok = false; } else $('[data-for=agree]', f).textContent = '';
     if (!ok) return firstErr(f);
-    openOtp({
-      title: 'ยืนยันเบอร์โทรศัพท์', phone: d.phone,
-      onOk: async (otpForm) => {
-        setBusy(otpForm, true);
-        const r = await Store.register(d);
-        setBusy(otpForm, false);
-        if (r.error) { closeModal(); setErr(f, 'phone', r.error); toast(r.error, 'err'); return; }
-        closeModal(); renderHeader(); toast(`ยินดีต้อนรับคุณ ${d.firstName}`); afterLogin();
-      }
-    });
+    setBusy(f, true);
+    const r = await Store.register(d);
+    setBusy(f, false);
+    if (r.error) {
+      if (r.field) setErr(f, r.field, r.error);
+      toast(r.error, 'err');
+      return firstErr(f);
+    }
+    if (r.needsVerify) {
+      toast('ส่งรหัสยืนยันตัวตนไปที่อีเมลของคุณแล้ว');
+      openEmailVerifyModal(r.email);
+      return;
+    }
+    renderHeader(); toast(`ยินดีต้อนรับคุณ ${d.firstName}`); afterLogin();
   },
   async loginForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
-    if (!d.phone.trim()) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรศัพท์'); ok = false; }
+    if (!(d.identifier || '').trim()) { setErr(f, 'identifier', 'กรุณากรอกอีเมลหรือเบอร์โทรศัพท์'); ok = false; }
     if (!d.password) { setErr(f, 'password', 'กรุณากรอกรหัสผ่าน'); ok = false; }
     if (!ok) return firstErr(f);
     setBusy(f, true);
-    const r = await Store.login(d.phone, d.password);
+    const r = await Store.login(d.identifier, d.password);
     setBusy(f, false);
+    if (r.unconfirmed) {
+      toast(r.error, 'err');
+      openEmailVerifyModal(r.email);
+      return;
+    }
     if (r.error) { setErr(f, 'password', r.error); return; }
     renderHeader(); toast(`สวัสดีคุณ ${r.user.firstName} ดึงโปรไฟล์ของคุณแล้ว`);
     if (r.user.role === 'admin' && !DB.get('next')) go('#/admin'); else afterLogin();
   },
+  async forgotForm(f) {
+    clearErrs(f); const email = (fd(f).email || '').trim().toLowerCase();
+    if (!Store.validEmail(email)) { setErr(f, 'email', 'กรุณากรอกอีเมลให้ถูกต้อง'); return; }
+    setBusy(f, true);
+    const r = await Store.resetPasswordEmail(email);
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    closeModal(); toast('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว กรุณาตรวจสอบกล่องขาเข้า');
+  },
+  async resetPwForm(f) {
+    clearErrs(f); const d = fd(f);
+    if ((d.password || '').length < 6) { setErr(f, 'password', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); return; }
+    if (d.password !== d.password2) { setErr(f, 'password2', 'รหัสผ่านไม่ตรงกัน'); return; }
+    setBusy(f, true);
+    const r = await Store.updatePassword(d.password);
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    closeModal(); toast('ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว');
+  },
   async profileForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
+    const u = Store.me();
     if (!d.firstName.trim()) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
     if (!d.lastName.trim()) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
+    if (u?.email && !Store.validPhone(d.phone)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง'); ok = false; }
     if (!ok) return firstErr(f);
     setBusy(f, true);
-    const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim() });
+    const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim(), phone: u?.email ? d.phone : undefined });
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
     renderHeader(); toast('บันทึกโปรไฟล์แล้ว');
@@ -542,4 +592,7 @@ Theme.apply(Theme.load());
 setupThemePanel();
 renderFooter();
 window.addEventListener('hashchange', route);
-Store.init().then(route);
+Store.init().then(() => {
+  if (/access_token=|type=signup|type=recovery/.test(location.hash)) history.replaceState(null, '', '#/home');
+  route();
+});
