@@ -144,7 +144,7 @@ function boxSVG(p) {
     <rect x="${x0}" y="48" width="${w}" height="44" rx="5" style="fill:var(--primary)"/>
     <rect x="${x0}" y="48" width="${w}" height="9" rx="4" style="fill:var(--accent)"/>
     ${ribbon}
-    <text x="60" y="${big ? 82 : 80}" text-anchor="middle" font-family="SOV_PraePan,Cormorant Garamond,Georgia,serif" font-weight="700" font-size="7.2" style="fill:var(--bg)" textLength="${w - 24}" lengthAdjust="spacingAndGlyphs">THE COOKIE HOUSE</text>
+    <text x="60" y="${big ? 82 : 80}" text-anchor="middle" font-family="SOV_PraePan,Cormorant Garamond,Georgia,serif" font-weight="700" font-size="7.2" style="fill:var(--bg)" textLength="${w - 24}" lengthAdjust="spacingAndGlyphs">BAKE ALL NIGHT</text>
   </svg>`;
 }
 
@@ -157,6 +157,6 @@ function logoMarkSVG() {
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <circle cx="50" cy="50" r="47" style="fill:var(--primary)"/>
   <circle cx="50" cy="50" r="40" fill="none" style="stroke:var(--soft)" stroke-width="1.8" opacity=".85"/>
-  <text x="50" y="64" text-anchor="middle" font-family="SOV_PraePan,serif" font-weight="700" font-size="42" style="fill:var(--bg)" letter-spacing="1">CH</text>
+  <text x="50" y="64" text-anchor="middle" font-family="SOV_PraePan,serif" font-weight="700" font-size="42" style="fill:var(--bg)" letter-spacing="1">BN</text>
   </svg>`;
 }

@@ -287,7 +287,7 @@ const Api = {
         preparing: `ออเดอร์ ${order.id} กำลังเตรียมสินค้าและอบสดใหม่ให้ครับ`,
         packed:    `ออเดอร์ ${order.id} แพ็กสินค้าเรียบร้อยแล้ว เตรียมจัดส่งตามรอบครับ`,
         shipping:  `ออเดอร์ ${order.id} อยู่ระหว่างการจัดส่งแล้วครับ${trackingNote ? ' · ' + trackingNote : ''}`,
-        delivered: `ออเดอร์ ${order.id} จัดส่งสำเร็จเรียบร้อยแล้ว ขอบคุณที่อุดหนุน The Cookie House ครับ`,
+        delivered: `ออเดอร์ ${order.id} จัดส่งสำเร็จเรียบร้อยแล้ว ขอบคุณที่อุดหนุน Bake All Night ครับ`,
         cancelled: `ออเดอร์ ${order.id} ถูกยกเลิก${note ? ' เนื่องจาก: ' + note : ''}`
       };
       if (msgMap[status]) await Api.sendChat(order.user_id, msgMap[status], order.id);

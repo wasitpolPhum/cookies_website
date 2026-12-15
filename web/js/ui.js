@@ -159,7 +159,7 @@ function renderHeader() {
   $('#siteHeader').innerHTML = `
   <div class="topbar"><div class="wrap topbar-in">
     <a class="top-phone" href="tel:${SHOP.phoneTel}" aria-label="โทรหาร้าน">${ICON.phone}<span>${SHOP.phoneDisplay}</span></a>
-    <div class="top-ship">${ICON.truck}<span><b>FREE SHIPPING</b> · จัดส่งฟรีทุกออเดอร์ ไม่มีขั้นต่ำ</span></div>
+    <div class="top-ship">${ICON.flame}<span><b>BAKE ALL NIGHT</b> · อบสดใหม่ทุกวัน คัดสรรวัตถุดิบคุณภาพ</span></div>
     <nav class="top-links">
       ${u ? `<a href="#/profile">${ICON.user}<span>${esc(u.firstName)}</span></a>` : `<a href="#/login">${ICON.user}<span>เข้าสู่ระบบ</span></a>`}
       <a href="#/cart" class="cart-link">${ICON.cart}<span class="hide-xs">ตะกร้า</span><b class="badge" id="cartBadge">${n}</b></a>
@@ -235,6 +235,6 @@ function renderFooter() {
       <p>คุกกี้โฮมเมด อบสดใหม่ทุกวัน คัดสรรวัตถุดิบคุณภาพเพื่อทุกช่วงเวลาพิเศษ</p></div>
     <div><h4>เมนู</h4><a href="#/products">สินค้าทั้งหมด</a><a href="#/orders">คำสั่งซื้อของฉัน</a><a href="#/contact">ติดต่อร้าน</a></div>
     <div><h4>ติดต่อ</h4><a class="foot-row" href="tel:${SHOP.phoneTel}">${ICON.phone}<span>${SHOP.phoneDisplay}</span></a><a class="foot-row" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat}<span>LINE ${SHOP.lineId}</span></a><span class="foot-row">${ICON.clock}<span>${SHOP.hours}</span></span></div>
-    <div><h4>บริการ</h4><span class="foot-row">${ICON.truck}<span>จัดส่งฟรีทุกออเดอร์</span></span><span class="foot-row">${ICON.gift}<span>แพ็กของขวัญ + การ์ดอวยพร</span></span><span class="foot-row">${ICON.shield}<span>ชำระเงินปลอดภัย</span></span></div>
+    <div><h4>บริการ</h4><span class="foot-row">${ICON.flame}<span>อบสดใหม่ทุกออเดอร์</span></span><span class="foot-row">${ICON.gift}<span>แพ็กของขวัญ + การ์ดอวยพร</span></span><span class="foot-row">${ICON.shield}<span>ชำระเงินปลอดภัย</span></span></div>
   </div><div class="copy">© ${new Date().getFullYear()} ${SHOP.name} · Baked fresh &amp; made with love</div>`;
 }

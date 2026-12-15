@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Admin Console – The Cookie House</title>
+  <title>Admin Console – Bake All Night</title>
   <link rel="stylesheet" href="css/admin.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%235B3A29'/%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23F4CFC4' stroke-width='2.5'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='Georgia,serif' font-size='44' font-weight='700' fill='%23FFF6E6'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%235B3A29'/%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23F4CFC4' stroke-width='2.5'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='Georgia,serif' font-size='44' font-weight='700' fill='%23FFF6E6'%3EB%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
+    <div class="loader-box">
+      <img class="loader-art" src="img/loading-cookie.jpg" alt="กำลังโหลด">
+      <p class="loader-text">กำลังโหลด<span class="ld1">.</span><span class="ld2">.</span><span class="ld3">.</span></p>
+      <small class="loader-brand">Bake All Night</small>
+    </div>
+  </div>
+
   <div id="root"></div>
   <div id="modalRoot"></div>
   <div id="toastRoot" class="toast-root" aria-live="polite"></div>

@@ -84,7 +84,7 @@ function adminOrders() {
     ${adminOpen === o.id ? `<div class="admin-detail"><div class="grid2">
       <div>${o.items.map(i => `<div class="row-between"><span>${esc(i.name)} ×${i.qty}</span><span>${money(i.qty * i.price)}</span></div>`).join('')}
         ${o.discount ? `<div class="row-between disc"><span>ส่วนลด ${esc(o.coupon)}</span><span>−${money(o.discount)}</span></div>` : ''}
-        <div class="row-between"><span>ค่าจัดส่ง</span><span class="free">ฟรี</span></div><div class="row-between total"><b>รวม</b><b>${money(o.total)}</b></div>
+        <div class="row-between"><span>ค่าจัดส่ง</span><span class="muted">แจ้งเพิ่มเติมภายหลัง</span></div><div class="row-between total"><b>รวม</b><b>${money(o.total)}</b></div>
         <p class="sm"><b>ที่อยู่:</b> ${esc(o.address.first)} ${esc(o.address.last)} ${esc(o.address.phone)}<br>${esc(addrText(o.address))}</p>${o.note ? `<p class="sm"><b>หมายเหตุ:</b> ${esc(o.note)}</p>` : ''}</div>
       <div>${o.slip ? `<b>สลิป</b> (แจ้งยอด ${money(o.slip.amount)} ${Math.abs(o.slip.amount - o.total) < 0.01 ? '– ยอดตรง' : '– ยอดไม่ตรง'})<br>${Store.slipUrlCached(o.slip.path) ? `<img class="slip-img" src="${Store.slipUrlCached(o.slip.path)}" alt="สลิป">` : '<p class="muted sm">กำลังโหลดสลิป...</p>'}` : '<p class="muted">ยังไม่มีสลิป</p>'}</div></div>
       <div class="row-gap mt-s">

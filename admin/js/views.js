@@ -46,7 +46,7 @@ const ICON = {
 const logoSVG = () => `<svg class="logo-svg" viewBox="0 0 100 100" aria-hidden="true">
   <circle cx="50" cy="50" r="47" fill="var(--primary)"/>
   <circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft)" stroke-width="2" opacity=".9"/>
-  <text x="50" y="64" text-anchor="middle" font-family="SOV_PraePan,Georgia,serif" font-weight="700" font-size="42" fill="var(--bg)">CH</text>
+  <text x="50" y="64" text-anchor="middle" font-family="SOV_PraePan,Georgia,serif" font-weight="700" font-size="42" fill="var(--bg)">BN</text>
 </svg>`;
 
 const pageLabel = h => {
@@ -518,7 +518,7 @@ Views.orders = (ui) => {
               <div class="items-box">
                 ${(o.order_items || []).map(i => `<div class="line-row"><span>${esc(i.name)} <small class="muted">(${esc(i.flavor)} · ${i.pieces} ชิ้น/หน่วย) × ${i.qty}</small></span><b>${money(i.price * i.qty)}</b></div>`).join('')}
                 ${o.discount ? `<div class="line-row ok-txt"><span>ส่วนลด (${esc(o.coupon || '')})</span><b>−${money(o.discount)}</b></div>` : ''}
-                <div class="line-row"><span>ค่าจัดส่ง</span><b class="ok-txt">ฟรี</b></div>
+                <div class="line-row"><span>ค่าจัดส่ง</span><span class="muted">แจ้งเพิ่มเติมภายหลัง</span></div>
                 <div class="line-row total-row"><span>ยอดรวมทั้งหมด</span><b>${money(o.total)}</b></div>
               </div>
               <div class="meta-box">

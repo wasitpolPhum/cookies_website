@@ -44,7 +44,7 @@ Pages.home = () => {
           <a class="btn btn-ghost btn-lg" href="#/products?cat=large">ชุดกล่องของขวัญ</a>
         </div>
         <div class="hero-badges">
-          <span>${ICON.truck} FREE SHIPPING</span>
+          <span>${ICON.award} เนยแท้คัดสรร</span>
           <span>${ICON.flame} อบสดใหม่ทุกวัน</span>
           <span>${ICON.gift} แพ็กของขวัญได้</span>
         </div>
@@ -56,7 +56,7 @@ Pages.home = () => {
           <svg class="hero-ring" viewBox="0 0 400 400" aria-hidden="true">
             <defs><path id="ringPath" d="M200,200 m-174,0 a174,174 0 1,1 348,0 a174,174 0 1,1 -348,0"/></defs>
             <circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity=".3"/>
-            <text font-size="11.5" letter-spacing="5" fill="currentColor" opacity=".46"><textPath href="#ringPath">BAKED FRESH DAILY • HOMEMADE WITH LOVE • THE COOKIE HOUSE • PREMIUM INGREDIENTS • </textPath></text>
+            <text font-size="11.5" letter-spacing="5" fill="currentColor" opacity=".46"><textPath href="#ringPath">BAKED FRESH DAILY • HOMEMADE WITH LOVE • BAKE ALL NIGHT • PREMIUM INGREDIENTS • </textPath></text>
           </svg>
           <div class="sc-medallion">
             <div class="sc-halo" aria-hidden="true"></div>
@@ -65,7 +65,7 @@ Pages.home = () => {
               <img src="${s.img}" alt="${s.cardTitle}" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ''}>
             </div>`).join('')}
           </div>
-          <div class="ship-seal"><b>FREE</b><span>SHIPPING</span><small>ส่งฟรีทุกออเดอร์</small></div>
+          <div class="ship-seal"><b>FRESH</b><span>BAKED</span><small>อบสดใหม่ทุกวัน</small></div>
         </div>
 
         <div class="sc-panel">
@@ -90,7 +90,7 @@ Pages.home = () => {
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-in">${Array(6).fill('<span>BAKED FRESH</span><i>·</i><span>MADE WITH LOVE</span><i>·</i><span>QUALITY INGREDIENTS</span><i>·</i><span>FREE SHIPPING</span><i>·</i>').join('')}</div></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-in">${Array(6).fill('<span>BAKED FRESH</span><i>·</i><span>MADE WITH LOVE</span><i>·</i><span>QUALITY INGREDIENTS</span><i>·</i><span>BAKE ALL NIGHT</span><i>·</i>').join('')}</div></div>
 
   <section class="section"><div class="wrap">
     ${sectionHead('Our Cookies', 'เลือกความอร่อยในแบบของคุณ', 'ทานเอง ฝากเพื่อน หรือมอบเป็นของขวัญ เรามีให้เลือกครบ')}
@@ -117,7 +117,7 @@ Pages.home = () => {
 
   <section class="section"><div class="wrap">
     <div class="promo">
-      <div class="promo-copy"><span class="eyebrow light">FREE SHIPPING</span><h2>จัดส่งฟรีทุกออเดอร์</h2><p>ไม่มีขั้นต่ำ ไม่มีค่าส่งแอบแฝง ยอดชำระคิดจากราคาสินค้าเท่านั้น</p></div>
+      <div class="promo-copy"><span class="eyebrow light">WELCOME GIFT</span><h2>อบสดใหม่ทุกออเดอร์</h2><p>คัดสรรเนยแท้และช็อกโกแลตคุณภาพ หอมกรุ่นจากเตาถึงมือคุณ</p></div>
       <button type="button" class="promo-code" data-act="copy" data-v="WELCOME20" title="คลิกเพื่อคัดลอกโค้ด"><small>สมาชิกใหม่ใช้โค้ด</small><b>WELCOME20</b><small>ลด 20 บาท · แตะเพื่อคัดลอก</small></button>
     </div>
   </div></section>
@@ -155,7 +155,7 @@ Pages.products = (_, q) => {
   if (cat !== 'all') list = list.filter(p => p.cat === cat);
   if (term) list = list.filter(p => (p.name + p.flavor + p.desc).toLowerCase().includes(term));
   const tabs = [['all', 'ทั้งหมด'], ...Object.entries(CATS).map(([k, c]) => [k, c.short])];
-  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Our Menu</span><h1>สินค้าทั้งหมด</h1><p>FREE SHIPPING – จัดส่งฟรีทุกออเดอร์</p></div></section>
+  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Our Menu</span><h1>สินค้าทั้งหมด</h1><p>คุกกี้โฮมเมด อบสดใหม่ตามออเดอร์</p></div></section>
   <section class="section tight"><div class="wrap">
     <div class="toolbar">
       <div class="tabs">${tabs.map(([k, t]) => `<a class="tab ${cat === k ? 'on' : ''}" href="#/products?cat=${k}">${t}</a>`).join('')}</div>
@@ -189,7 +189,7 @@ Pages.contact = () => `
   </div>
   <div class="wrap mt"><div class="faq">
     <h3>คำถามที่พบบ่อย</h3>
-    <details><summary>มีค่าจัดส่งไหม?</summary><p>ไม่มีค่ะ จัดส่งฟรีทุกออเดอร์ ไม่มียอดขั้นต่ำ</p></details>
+    <details><summary>มีค่าจัดส่งไหม?</summary><p>ค่าจัดส่งคิดตามจริงขึ้นอยู่กับระยะทางและช่องทางการจัดส่ง ทางร้านจะแจ้งรายละเอียดเพิ่มเติมให้ทราบภายหลังครับ</p></details>
     <details><summary>ต้องสั่งล่วงหน้ากี่วัน?</summary><p>คุกกี้อบตามออเดอร์ สามารถเลือกวันรับได้ตั้งแต่วันถัดไป ตามกำลังผลิตของร้านในแต่ละวัน</p></details>
     <details><summary>ชำระเงินอย่างไร?</summary><p>สแกน QR PromptPay หรือโอนเข้าบัญชีธนาคาร แล้วอัปโหลดสลิปในเว็บไซต์</p></details>
     <details><summary>แพ้ถั่วหรือนม ทานได้ไหม?</summary><p>ดูข้อมูลสารก่อภูมิแพ้ในหน้าสินค้าแต่ละชิ้น หากมีข้อสงสัยโปรดโทรสอบถามก่อนสั่งซื้อ</p></details>
@@ -301,9 +301,9 @@ function summaryRows(items, sub, disc, total, coupon) {
     <hr>
     <div><span>ยอดสินค้า</span><span>${money(sub)}</span></div>
     ${disc ? `<div class="disc"><span>ส่วนลด (${esc(coupon)})</span><span>−${money(disc)}</span></div>` : ''}
-    <div><span>ค่าจัดส่ง</span><span class="free">ฟรี</span></div>
-    <div class="total"><span>ยอดชำระทั้งหมด</span><span>${money(total)}</span></div>
-  </div><div class="free-note">${ICON.truck} <span>FREE SHIPPING – จัดส่งฟรีทุกออเดอร์</span></div>`;
+    <div><span>ค่าจัดส่ง</span><span class="muted">แจ้งเพิ่มเติมภายหลัง</span></div>
+    <div class="total"><span>ยอดสินค้าทั้งหมด</span><span>${money(total)}</span></div>
+  </div>`;
 }
 
 /* ---------- เช็คเอาต์ ---------- */
@@ -389,21 +389,24 @@ Pages.payment = ([id]) => {
   if (o.status !== 'pending') { go('#/order/' + id); return ''; }
   const b = SHOP.bank;
   return `<section class="wrap page">${stepper(3)}<h1 class="page-title">ชำระเงิน</h1>
-  <div class="pay-grid">
+  <div class="pay-grid summary-left">
+    <aside class="card pad sum">${orderSummary(o)}</aside>
     <div class="card pad pay-main">
       <div class="pay-top"><div><small class="muted">เลขที่คำสั่งซื้อ</small><h2>${o.id}</h2></div><div class="pay-amt"><small>ยอดที่ต้องชำระ</small><b>${money(o.total)}</b></div></div>
-      <div class="free-note">${ICON.truck} <span>FREE SHIPPING – จัดส่งฟรีทุกออเดอร์</span></div>
       <div class="pay-methods">
-        <div class="pay-qr"><h4>สแกน QR PromptPay</h4><div class="qr-box">${qrSVG(o.total)}</div><small class="muted">ยอดเงินถูกใส่ในคิวอาร์ให้อัตโนมัติ</small></div>
+        <div class="pay-qr">
+          <h4>สแกน QR PromptPay</h4>
+          <div class="qr-box qr-photo-box"><img class="qr-photo" src="${b.qrImage}" alt="Thai QR Payment ${esc(b.holder)}"></div>
+          <small class="muted">รับเงินได้จากทุกธนาคาร · ชื่อบัญชี ${esc(b.holder)}</small>
+        </div>
         <div class="pay-bank"><h4>หรือโอนเข้าบัญชี</h4>
-          <dl><dt>ธนาคาร</dt><dd>${b.name}</dd><dt>เลขบัญชี</dt><dd class="acc">${b.account} <button class="btn btn-soft btn-sm" data-act="copy" data-v="${b.account.replace(/-/g, '')}">คัดลอก</button></dd><dt>ชื่อบัญชี</dt><dd>${b.holder}</dd><dt>ยอดโอน</dt><dd><b>${money(o.total)}</b></dd></dl>
-          <p class="muted sm">กรุณาโอนยอดให้ตรงกับยอดสั่งซื้อ เพื่อให้ระบบยืนยันได้ทันที</p>
+          <dl><dt>ธนาคาร</dt><dd>${b.name}</dd><dt>เลขบัญชี</dt><dd class="acc">${b.account} <button class="btn btn-soft btn-sm" data-act="copy" data-v="${b.accountRaw || b.account.replace(/-/g, '')}">คัดลอก</button></dd><dt>ชื่อผู้รับ</dt><dd>${b.holder}</dd><dt>ยอดโอน</dt><dd><b>${money(o.total)}</b></dd></dl>
+          <p class="muted sm">กรุณาโอนยอดให้ตรงกับยอดคำสั่งซื้อ แล้วกดปุ่มด้านล่างเพื่ออัปโหลดสลิป</p>
         </div>
       </div>
       <a class="btn btn-primary btn-block btn-lg" href="#/upload/${o.id}">โอนเงินแล้ว → แจ้งชำระเงิน / อัปโหลดสลิป</a>
       <button class="btn btn-ghost btn-block" data-act="cancel-order" data-id="${o.id}">ยกเลิกคำสั่งซื้อ</button>
     </div>
-    <aside class="card pad sum">${orderSummary(o)}</aside>
   </div></section>`;
 };
 
@@ -422,7 +425,8 @@ Pages.upload = ([id]) => {
   if (!o || !u || o.userId !== u.id) { go('#/orders'); return ''; }
   if (o.status !== 'pending') { go('#/order/' + id); return ''; }
   return `<section class="wrap page">${stepper(4)}<h1 class="page-title">แจ้งชำระเงิน</h1>
-  <div class="pay-grid">
+  <div class="pay-grid summary-left">
+    <aside class="card pad sum">${orderSummary(o)}</aside>
     <form class="card pad" id="slipForm" data-id="${o.id}" novalidate>
       <div class="pay-top"><div><small class="muted">เลขที่คำสั่งซื้อ</small><h2>${o.id}</h2></div><div class="pay-amt"><small>ยอดที่ต้องชำระ</small><b>${money(o.total)}</b></div></div>
       <label class="drop" id="drop"><input type="file" id="slipFile" accept="image/*" hidden>
@@ -432,7 +436,6 @@ Pages.upload = ([id]) => {
       <button class="btn btn-primary btn-block btn-lg">ยืนยันการแจ้งชำระเงิน</button>
       <a class="btn btn-ghost btn-block" href="#/payment/${o.id}">← กลับไปหน้าชำระเงิน</a>
     </form>
-    <aside class="card pad sum">${orderSummary(o)}</aside>
   </div></section>`;
 };
 
@@ -449,7 +452,7 @@ Pages.order = ([id], q) => {
     preparing: `<div class="banner info"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>กำลังเตรียมสินค้า</h2><p>ร้านกำลังอบและเตรียมคุกกี้ตามคำสั่งซื้อของคุณ · รับสินค้า ${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p>${trackLine}</div></div>`,
     packed: `<div class="banner info"><span class="banner-ico">${ICON.box}</span><div><h2>แพ็กสินค้าเรียบร้อยแล้ว</h2><p>คุกกี้ของคุณแพ็กเสร็จพร้อมส่งมอบแล้ว · รับสินค้า ${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p>${trackLine}</div></div>`,
     shipping: `<div class="banner info"><span class="banner-ico">${ICON.truck}</span><div><h2>กำลังจัดส่งสินค้า</h2><p>คำสั่งซื้อของคุณอยู่ระหว่างการจัดส่งไปยังปลายทาง</p>${trackLine}</div></div>`,
-    delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>จัดส่งสำเร็จเรียบร้อย</h2><p>ขอบคุณที่อุดหนุน The Cookie House หวังว่าคุกกี้จะอร่อยถูกใจนะครับ</p>${trackLine}</div></div>`,
+    delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>จัดส่งสำเร็จเรียบร้อย</h2><p>ขอบคุณที่อุดหนุน Bake All Night หวังว่าคุกกี้จะอร่อยถูกใจนะครับ</p>${trackLine}</div></div>`,
     cancel_requested: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>ส่งคำขอยกเลิกออเดอร์แล้ว (รอร้านพิจารณา)</h2><p>เหตุผลที่แจ้ง: ${esc(o.cancelReason || '—')} · แอดมินกำลังตรวจสอบและจะแจ้งผลให้ทราบโดยเร็ว</p></div></div>`,
     cancelled: `<div class="banner bad"><span class="banner-ico">${ICON.x}</span><div><h2>คำสั่งซื้อนี้ถูกยกเลิก</h2>${o.adminNote ? `<p>${esc(o.adminNote)}</p>` : ''}</div></div>`
   }[o.status] || '';

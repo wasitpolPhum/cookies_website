@@ -687,8 +687,24 @@ async function bootAdmin() {
   render();
 }
 
+const _loaderAt = Date.now();
+function hidePageLoader() {
+  const el = $('#pageLoader');
+  if (!el || el.classList.contains('is-done')) return;
+  const wait = Math.max(0, 420 - (Date.now() - _loaderAt));
+  setTimeout(() => {
+    el.classList.add('is-done');
+    setTimeout(() => el.remove(), 460);
+  }, wait);
+}
+setTimeout(hidePageLoader, 6000);
+
 (async () => {
-  const admin = await Api.checkSession();
-  if (admin) await bootAdmin();
-  else render();
+  try {
+    const admin = await Api.checkSession();
+    if (admin) await bootAdmin();
+    else render();
+  } finally {
+    hidePageLoader();
+  }
 })();

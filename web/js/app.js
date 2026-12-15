@@ -658,16 +658,32 @@ document.addEventListener('dragleave', e => { if (e.target.closest('#drop')) $('
 document.addEventListener('drop', e => { if (e.target.closest('#drop')) { e.preventDefault(); $('#drop').classList.remove('over'); handleSlip(e.dataTransfer.files[0]); } });
 
 /* ---------- start ---------- */
+const _loaderAt = Date.now();
+function hidePageLoader() {
+  const el = $('#pageLoader');
+  if (!el || el.classList.contains('is-done')) return;
+  const wait = Math.max(0, 420 - (Date.now() - _loaderAt));
+  setTimeout(() => {
+    el.classList.add('is-done');
+    setTimeout(() => el.remove(), 460);
+  }, wait);
+}
+setTimeout(hidePageLoader, 6000);
+
 Theme.apply(Theme.load());
 setupThemePanel();
-renderFooter();
 $('#chatFab')?.addEventListener('click', async () => {
   const d = $('#chatDrawer'); if (!d) return;
   d.hidden = !d.hidden;
   if (!d.hidden) { await Store.markChatsRead(); renderChatWidget(); $('#custChatIn')?.focus(); }
 });
 window.addEventListener('hashchange', route);
-Store.init().then(() => {
+Store.init().then(async () => {
   if (/access_token=|type=signup|type=recovery/.test(location.hash)) history.replaceState(null, '', '#/home');
-  route();
+  renderFooter();
+  await route();
+  hidePageLoader();
+}).catch(() => {
+  renderFooter();
+  hidePageLoader();
 });

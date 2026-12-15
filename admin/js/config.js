@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://qlxqxibsiaqelfcxyput.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SrbfntY0Kdqb5uZsr8gC_A_cYc_UudY';
 
-const SHOP_NAME = 'THE COOKIE HOUSE';
+const SHOP_NAME = 'Bake All Night';
 const STOREFRONT_URL = (typeof location !== 'undefined' && location.pathname.startsWith('/admin'))
   ? '/'
   : 'https://cookieswebsite-dusky.vercel.app/';
@@ -64,5 +64,5 @@ const QUICK_REPLIES = [
   'ได้รับสลิปการโอนเงินเรียบร้อยแล้ว กำลังเตรียมอบและจัดส่งให้ครับ',
   'รบกวนตรวจสอบยอดโอนและอัปโหลดสลิปใหม่อีกครั้งนะครับ',
   'แพ็กคุกกี้เรียบร้อยแล้ว เตรียมจัดส่งให้ตามรอบครับ',
-  'จัดส่งสินค้าให้แล้วครับ ขอบคุณที่อุดหนุน The Cookie House ครับ'
+  'จัดส่งสินค้าให้แล้วครับ ขอบคุณที่อุดหนุน Bake All Night ครับ'
 ];
