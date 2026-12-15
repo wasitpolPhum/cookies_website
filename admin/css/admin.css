@@ -1,25 +1,25 @@
 /* ====== THE COOKIE HOUSE – Admin Console Stylesheet (Clean & Readable) ====== */
 @font-face{
   font-family:'SOV_PraePan';
-  src:url('../../web/fonts/SOV_PraePan/SOV_PraePan.ttf') format('truetype'),
+  src:url('../fonts/SOV_PraePan/SOV_PraePan.ttf') format('truetype'),
       url('/fonts/SOV_PraePan/SOV_PraePan.ttf') format('truetype');
   font-weight:400;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'SOV_PraePan';
-  src:url('../../web/fonts/SOV_PraePan/SOV_PraePan-bold.ttf') format('truetype'),
+  src:url('../fonts/SOV_PraePan/SOV_PraePan-bold.ttf') format('truetype'),
       url('/fonts/SOV_PraePan/SOV_PraePan-bold.ttf') format('truetype');
   font-weight:700;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'FC Motorway';
-  src:url('../../web/fonts/FC-Motorway/FC-Motorway-Regular.ttf') format('truetype'),
+  src:url('../fonts/FC-Motorway/FC-Motorway-Regular.ttf') format('truetype'),
       url('/fonts/FC-Motorway/FC-Motorway-Regular.ttf') format('truetype');
   font-weight:300 500;font-style:normal;font-display:swap;size-adjust:128%;
 }
 @font-face{
   font-family:'FC Motorway';
-  src:url('../../web/fonts/FC-Motorway/FC-Motorway-Bold.ttf') format('truetype'),
+  src:url('../fonts/FC-Motorway/FC-Motorway-Bold.ttf') format('truetype'),
       url('/fonts/FC-Motorway/FC-Motorway-Bold.ttf') format('truetype');
   font-weight:600 700;font-style:normal;font-display:swap;size-adjust:128%;
 }
