@@ -18,6 +18,7 @@ async function route() {
   const q = Object.fromEntries(new URLSearchParams(qs));
   closeModal();
   stopShowcase();
+  Store.unsubscribeOrder();
 
   if (GUARDED.includes(name) && !Store.me()) {
     DB.set('next', '#/' + raw);
@@ -48,6 +49,12 @@ async function route() {
     $('#app').innerHTML = html;
     $('#app').classList.remove('fade'); void $('#app').offsetWidth; $('#app').classList.add('fade');
     initEffects();
+  }
+  if (name === 'order' && parts[1]) {
+    Store.subscribeOrder(parts[1], () => {
+      const updated = Pages.order(parts.slice(1), {});
+      if (updated) { $('#app').innerHTML = updated; initEffects(); toast('สถานะคำสั่งซื้ออัปเดตแล้ว'); }
+    });
   }
   slipData = null; slipBlob = null;
 }
@@ -341,6 +348,17 @@ const A = {
     if (r.error) { toast(r.error, 'err'); return; }
     toast('ยกเลิกคำสั่งซื้อแล้ว'); go('#/orders');
   },
+  'request-cancel': el => {
+    openModal(`<h3>ขอยกเลิกคำสั่งซื้อ ${esc(el.dataset.id)}</h3>
+      <p class="muted">คำขอของคุณจะถูกส่งไปยังแอดมินเพื่อตรวจสอบและพิจารณาอนุมัติ</p>
+      <form id="cancelReqForm" data-id="${esc(el.dataset.id)}" novalidate class="mt-s">
+        <label class="field"><span>เหตุผลที่ต้องการยกเลิก <b class="req">*</b></span>
+          <textarea name="reason" rows="3" placeholder="เช่น ต้องการเปลี่ยนวันรับสินค้า / สั่งจำนวนผิด" required></textarea>
+          <em class="err"></em>
+        </label>
+        <button class="btn btn-primary btn-block">ส่งคำขอยกเลิกออเดอร์</button>
+      </form>`, 'sm');
+  },
   'logout': async () => { await Store.logout(); renderHeader(); toast('ออกจากระบบแล้ว'); go('#/home'); },
   'forgot': () => {
     openModal(`<h3>ลืมรหัสผ่าน</h3><p class="muted">กรอกอีเมลที่สมัครสมาชิก ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ทางอีเมล</p>
@@ -536,6 +554,18 @@ const FORMS = {
     if (r.error) { toast(r.error, 'err'); return route(); }
     go('#/payment/' + r.orderId);
   },
+  async cancelReqForm(f) {
+    clearErrs(f);
+    const reason = (fd(f).reason || '').trim();
+    if (!reason) { setErr(f, 'reason', 'กรุณาระบุเหตุผลการขอยกเลิก'); return; }
+    setBusy(f, true);
+    const r = await Store.requestCancelOrder(f.dataset.id, reason);
+    setBusy(f, false);
+    if (r.error) { toast(r.error, 'err'); return; }
+    closeModal();
+    toast('ส่งคำขอยกเลิกให้แอดมินพิจารณาแล้ว');
+    route();
+  },
   async slipForm(f) {
     const d = fd(f); const o = Store.order(f.dataset.id); let ok = true; clearErrs(f); $('#slipErr').textContent = '';
     if (!slipBlob) { $('#slipErr').textContent = 'กรุณาอัปโหลดรูปสลิปการโอนเงิน'; ok = false; }
@@ -545,7 +575,7 @@ const FORMS = {
     const r = await Store.submitSlip(o.id, slipBlob, amt);
     closeModal();
     if (r.error) { toast(r.error, 'err'); return; }
-    go('#/order/' + o.id + (r.status === 'paid' ? '?done=1' : ''));
+    go('#/order/' + o.id + (r.status === 'paid' || r.status === 'preparing' ? '?done=1' : ''));
   }
 };
 document.addEventListener('submit', e => {

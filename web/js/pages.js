@@ -440,23 +440,38 @@ Pages.upload = ([id]) => {
 Pages.order = ([id], q) => {
   const o = Store.order(id); const u = Store.me();
   if (!o || !u || (o.userId !== u.id && u.role !== 'admin')) { go('#/orders'); return ''; }
-  const st = STATUS[o.status];
+  const st = STATUS[o.status] || { label: o.status, tone: '', step: 0 };
+  const trackLine = o.trackingNote ? `<p class="mt-xs"><b>ข้อมูลจัดส่ง:</b> ${esc(o.trackingNote)}</p>` : '';
   const banner = {
     pending: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>รอชำระเงิน</h2><p>${o.adminNote ? `ข้อความจากร้าน: ${esc(o.adminNote)}` : 'กรุณาชำระเงินและอัปโหลดสลิปเพื่อยืนยันคำสั่งซื้อ'}</p></div><a class="btn btn-primary" href="#/payment/${o.id}">ชำระเงิน / อัปโหลดสลิป</a></div>`,
     review: `<div class="banner info"><span class="banner-ico">${ICON.search}</span><div><h2>ร้านกำลังตรวจสอบสลิปของคุณ</h2><p>ได้รับสลิปยอด ${money(o.slip?.amount || 0)} แล้ว แอดมินกำลังตรวจสอบและอนุมัติเพื่อเตรียมจัดส่งให้เร็วที่สุด</p></div></div>`,
-    paid: `<div class="banner ok"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>เสร็จสิ้น ชำระเงินสำเร็จ – เตรียมจัดส่ง</h2><p>ร้านกำลังเตรียมคุกกี้ของคุณ รับสินค้า${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p></div></div>`,
-    delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>ส่งมอบเรียบร้อย</h2><p>ขอบคุณที่อุดหนุนนะคะ หวังว่าคุกกี้จะอร่อยถูกใจ</p></div></div>`,
-    cancelled: `<div class="banner bad"><span class="banner-ico">${ICON.x}</span><div><h2>คำสั่งซื้อนี้ถูกยกเลิก</h2></div></div>`
-  }[o.status];
-  const tl = ['สั่งซื้อแล้ว', 'แจ้งชำระเงิน', 'ตรวจสอบยอด', 'เตรียมจัดส่ง', 'ส่งมอบแล้ว'];
-  const cur = { pending: 0, review: 2, paid: 3, delivered: 4, cancelled: -1 }[o.status];
+    paid: `<div class="banner ok"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>ชำระเงินสำเร็จ – กำลังเตรียมสินค้า</h2><p>ร้านได้รับยอดชำระแล้ว กำลังเตรียมอบคุกกี้สดใหม่ รับสินค้า ${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p>${trackLine}</div></div>`,
+    preparing: `<div class="banner info"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>กำลังเตรียมสินค้า</h2><p>ร้านกำลังอบและเตรียมคุกกี้ตามคำสั่งซื้อของคุณ · รับสินค้า ${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p>${trackLine}</div></div>`,
+    packed: `<div class="banner info"><span class="banner-ico">${ICON.box}</span><div><h2>แพ็กสินค้าเรียบร้อยแล้ว</h2><p>คุกกี้ของคุณแพ็กเสร็จพร้อมส่งมอบแล้ว · รับสินค้า ${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p>${trackLine}</div></div>`,
+    shipping: `<div class="banner info"><span class="banner-ico">${ICON.truck}</span><div><h2>กำลังจัดส่งสินค้า</h2><p>คำสั่งซื้อของคุณอยู่ระหว่างการจัดส่งไปยังปลายทาง</p>${trackLine}</div></div>`,
+    delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>จัดส่งสำเร็จเรียบร้อย</h2><p>ขอบคุณที่อุดหนุน The Cookie House หวังว่าคุกกี้จะอร่อยถูกใจนะครับ</p>${trackLine}</div></div>`,
+    cancel_requested: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>ส่งคำขอยกเลิกออเดอร์แล้ว (รอร้านพิจารณา)</h2><p>เหตุผลที่แจ้ง: ${esc(o.cancelReason || '—')} · แอดมินกำลังตรวจสอบและจะแจ้งผลให้ทราบโดยเร็ว</p></div></div>`,
+    cancelled: `<div class="banner bad"><span class="banner-ico">${ICON.x}</span><div><h2>คำสั่งซื้อนี้ถูกยกเลิก</h2>${o.adminNote ? `<p>${esc(o.adminNote)}</p>` : ''}</div></div>`
+  }[o.status] || '';
+  const tl = ['สั่งซื้อแล้ว', 'ตรวจสอบสลิป', 'กำลังเตรียมสินค้า', 'แพ็กแล้ว', 'จัดส่งแล้ว', 'สำเร็จ'];
+  const cur = st.step;
+  const canRequestCancel = ['review', 'paid', 'preparing'].includes(o.status) && o.userId === u.id;
+  const canDirectCancel = o.status === 'pending' && o.userId === u.id;
+
   return `<section class="wrap page"><a class="back" href="#/orders">← คำสั่งซื้อของฉัน</a>
-  ${q.done && o.status === 'paid' ? '<div class="confetti" aria-hidden="true">' + Array.from({ length: 24 }, (_, i) => `<i class="c-bit b${i % 3}" style="left:${i * 4.2}%;animation-delay:${(i % 8) * .15}s"></i>`).join('') + '</div>' : ''}
+  ${q.done && (o.status === 'paid' || o.status === 'preparing') ? '<div class="confetti" aria-hidden="true">' + Array.from({ length: 24 }, (_, i) => `<i class="c-bit b${i % 3}" style="left:${i * 4.2}%;animation-delay:${(i % 8) * .15}s"></i>`).join('') + '</div>' : ''}
   ${banner}
   ${cur >= 0 ? `<ol class="timeline">${tl.map((t, i) => `<li class="${i <= cur ? 'on' : ''}"><i>${i <= cur ? ICON.check : ''}</i><span>${t}</span></li>`).join('')}</ol>` : ''}
   <div class="pay-grid"><div class="card pad"><div class="pay-top"><div><small class="muted">เลขที่คำสั่งซื้อ</small><h2>${o.id}</h2><small class="muted">สั่งเมื่อ ${fmtDT(o.createdAt)}</small></div><span class="status ${st.tone}">${st.label}</span></div>
+    ${o.trackingNote ? `<div class="info-block"><b class="ico-label">${ICON.truck} สถานะ / ข้อมูลจัดส่งจากร้าน</b><p>${esc(o.trackingNote)}</p></div>` : ''}
+    ${o.adminNote && o.status !== 'pending' && o.status !== 'cancelled' ? `<div class="info-block"><b>หมายเหตุจากร้าน</b><p>${esc(o.adminNote)}</p></div>` : ''}
     ${o.slip ? `<div class="slip-view"><b>สลิปที่แจ้ง</b>${Store.slipUrlCached(o.slip.path) ? `<img src="${Store.slipUrlCached(o.slip.path)}" alt="สลิป">` : '<p class="muted sm">กำลังโหลดรูปสลิป...</p>'}<small class="muted">ยอดที่แจ้ง ${money(o.slip.amount)} · ${fmtDT(o.slip.at)}</small></div>` : ''}
-    <h4>ประวัติสถานะ</h4><ul class="hist">${o.history.slice().reverse().map(h => `<li><b>${STATUS[h.status].label}</b><small>${fmtDT(h.at)}</small></li>`).join('')}</ul></div>
+    <h4>ประวัติสถานะ</h4><ul class="hist">${o.history.slice().reverse().map(h => `<li><b>${STATUS[h.status]?.label || h.status}</b><small>${fmtDT(h.at)}</small></li>`).join('')}</ul>
+    ${(canDirectCancel || canRequestCancel) ? `<hr><div class="row-gap">
+      ${canDirectCancel ? `<button class="btn btn-ghost" data-act="cancel-order" data-id="${o.id}">ยกเลิกคำสั่งซื้อ</button>` : ''}
+      ${canRequestCancel ? `<button class="btn btn-ghost" data-act="request-cancel" data-id="${o.id}">ขอยกเลิกออเดอร์</button>` : ''}
+    </div>` : ''}
+    </div>
     <aside class="card pad sum">${orderSummary(o)}</aside></div></section>`;
 };
 
@@ -464,9 +479,12 @@ Pages.orders = () => {
   const u = Store.me(); if (!u) { DB.set('next', '#/orders'); go('#/login'); return ''; }
   const os = Store.orders().filter(o => o.userId === u.id);
   return `<section class="page-head"><div class="wrap"><span class="eyebrow">My Orders</span><h1>ประวัติการสั่งซื้อ</h1></div></section>
-  <section class="section tight"><div class="wrap">${os.length ? `<div class="order-list">${os.map(o => `<a class="card order-card" href="#/order/${o.id}">
+  <section class="section tight"><div class="wrap">${os.length ? `<div class="order-list">${os.map(o => {
+    const st = STATUS[o.status] || { label: o.status, tone: '' };
+    return `<a class="card order-card" href="#/order/${o.id}">
     <div><b>${o.id}</b><small class="muted">${fmtDT(o.createdAt)}</small><p>${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}</p><small class="ico-label">${ICON.calendar} รับ ${fmtDate(o.pickup.date, { day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(o.pickup.time)}</small></div>
-    <div class="oc-right"><span class="status ${STATUS[o.status].tone}">${STATUS[o.status].label}</span><b>${money(o.total)}</b></div></a>`).join('')}</div>`
+    <div class="oc-right"><span class="status ${st.tone}">${st.label}</span><b>${money(o.total)}</b></div></a>`;
+  }).join('')}</div>`
     : `<div class="empty-state"><div class="empty-ico">${ICON.box}</div><h2>ยังไม่มีคำสั่งซื้อ</h2><a class="btn btn-primary" href="#/products">เริ่มเลือกซื้อ</a></div>`}</div></section>`;
 };
 

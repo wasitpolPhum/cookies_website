@@ -21,16 +21,46 @@ const ALLERGENS = {
 };
 
 const STATUS = {
-  pending:   { label: 'รอชำระเงิน',                   tone: 'warn' },
-  review:    { label: 'รอตรวจ / อนุมัติสลิป',          tone: 'info' },
-  paid:      { label: 'อนุมัติแล้ว – เตรียมจัดส่ง',    tone: 'ok'   },
-  delivered: { label: 'ส่งมอบเรียบร้อย',              tone: 'ok'   },
-  cancelled: { label: 'ยกเลิกแล้ว',                   tone: 'bad'  }
+  pending:          { label: 'รอชำระเงิน',          short: 'รอชำระ',        tone: 'warn', step: 0 },
+  review:           { label: 'รอตรวจสอบสลิป',       short: 'รอตรวจสอบ',     tone: 'warn', step: 1 },
+  paid:             { label: 'ชำระแล้ว – รอเตรียม',  short: 'ชำระแล้ว',      tone: 'ok',   step: 2 },
+  preparing:        { label: 'กำลังเตรียมสินค้า',    short: 'กำลังเตรียม',    tone: 'info', step: 2 },
+  packed:           { label: 'แพ็กสินค้าแล้ว',       short: 'แพ็กแล้ว',       tone: 'info', step: 3 },
+  shipping:         { label: 'กำลังจัดส่ง',         short: 'กำลังจัดส่ง',    tone: 'info', step: 4 },
+  delivered:        { label: 'จัดส่งสำเร็จ',        short: 'สำเร็จ',        tone: 'ok',   step: 5 },
+  cancel_requested: { label: 'ลูกค้าขอยกเลิก',      short: 'ขอยกเลิก',      tone: 'bad',  step: -1 },
+  cancelled:        { label: 'ยกเลิกแล้ว',          short: 'ยกเลิก',        tone: 'bad',  step: -2 }
 };
+
+const PAID_STATUSES = ['paid', 'preparing', 'packed', 'shipping', 'delivered'];
+
+const TRACKING_STEPS = [
+  { key: 'preparing', label: 'กำลังเตรียมสินค้า', nextBtn: 'เริ่มเตรียมสินค้า' },
+  { key: 'packed',    label: 'แพ็กสินค้าแล้ว',    nextBtn: 'ทำเครื่องหมายแพ็กแล้ว' },
+  { key: 'shipping',  label: 'กำลังจัดส่ง',      nextBtn: 'ทำเครื่องหมายจัดส่งแล้ว' },
+  { key: 'delivered', label: 'จัดส่งสำเร็จ',     nextBtn: 'ทำเครื่องหมายสำเร็จ' }
+];
+
+const STOCK_REASONS = {
+  order_placed:    { label: 'ตัดสต็อกออเดอร์',     tone: 'info' },
+  order_cancelled: { label: 'คืนสต็อกยกเลิก',      tone: 'ok'   },
+  restock:         { label: 'เติมสต็อก / อบเพิ่ม',  tone: 'ok'   },
+  manual_adjust:   { label: 'ปรับยอดสต็อก',        tone: 'warn' },
+  damaged:         { label: 'สินค้าชำรุด / ตัดออก', tone: 'bad'  }
+};
+
+const PERM_LABELS = [
+  { key: 'can_approve_slip',    label: 'ตรวจสอบ / อนุมัติสลิป' },
+  { key: 'can_manage_orders',   label: 'จัดการออเดอร์และจัดส่ง' },
+  { key: 'can_manage_products', label: 'เพิ่ม / แก้ไขสินค้า' },
+  { key: 'can_manage_stock',    label: 'ปรับและเติมสต็อก' },
+  { key: 'can_chat',            label: 'แชทตอบลูกค้า' },
+  { key: 'can_manage_settings', label: 'ตั้งค่าร้านและสิทธิ์ Admin' }
+];
 
 const QUICK_REPLIES = [
   'ได้รับสลิปการโอนเงินเรียบร้อยแล้ว กำลังเตรียมอบและจัดส่งให้ครับ',
   'รบกวนตรวจสอบยอดโอนและอัปโหลดสลิปใหม่อีกครั้งนะครับ',
-  'คุกกี้อบสดใหม่เสร็จเรียบร้อยแล้ว กำลังดำเนินการจัดส่งให้ครับ',
-  'จัดส่งเรียบร้อยแล้ว ขอบคุณที่อุดหนุน The Cookie House ครับ'
+  'แพ็กคุกกี้เรียบร้อยแล้ว เตรียมจัดส่งให้ตามรอบครับ',
+  'จัดส่งสินค้าให้แล้วครับ ขอบคุณที่อุดหนุน The Cookie House ครับ'
 ];

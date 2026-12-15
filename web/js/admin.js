@@ -13,7 +13,7 @@ Pages.admin = () => {
     ['slots', 'วันรับสินค้า']
   ];
   const body = { dash: adminDash, members: adminMembers, orders: adminOrders, products: adminProducts, slots: adminSlots }[adminTab]();
-  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Admin Dashboard · Supabase Live</span><h1>หลังบ้านเจ้าของร้าน</h1></div></section>
+  return `<section class="page-head"><div class="wrap"><span class="eyebrow">Admin Dashboard · Supabase Live</span><h1>หลังบ้านเจ้าของร้าน</h1><div class="mt-s"><a class="btn btn-primary" href="/admin/">เปิดหน้า Admin Console ฉบับเต็ม</a></div></div></section>
   <section class="section tight"><div class="wrap">
     <div class="tabs">${tabs.map(([k, t]) => `<button class="tab ${adminTab === k ? 'on' : ''}" data-act="admin-tab" data-k="${k}">${t}</button>`).join('')}</div>
     <div class="admin-body">${body}</div></div></section>`;
@@ -22,7 +22,7 @@ Pages.admin = () => {
 function adminDash() {
   const os = Store.orders(); const ps = Store.products();
   const online = Store.onlineUsers(); const members = Store.members();
-  const rev = os.filter(o => o.status === 'paid' || o.status === 'delivered').reduce((n, o) => n + o.total, 0);
+  const rev = os.filter(o => ['paid', 'preparing', 'packed', 'shipping', 'delivered'].includes(o.status)).reduce((n, o) => n + o.total, 0);
   const cnt = s => os.filter(o => o.status === s).length;
   const sold = {}; os.filter(o => o.status !== 'cancelled').forEach(o => o.items.forEach(i => sold[i.name] = (sold[i.name] || 0) + i.qty));
   const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5); const mx = top[0]?.[1] || 1;
@@ -80,7 +80,7 @@ function adminOrders() {
   ${os.length ? os.map(o => `<div class="card pad admin-order">
     <div class="row-between" data-act="admin-open" data-id="${o.id}" style="cursor:pointer">
       <div><b>${o.id}</b> · ${esc(o.customer)} <small class="muted">${esc(o.phone)}</small><br><small class="ico-label">${ICON.calendar} รับ ${fmtDate(o.pickup.date, { day: 'numeric', month: 'short' })} ${esc(o.pickup.time)} · ${o.items.reduce((n, i) => n + i.qty, 0)} รายการ</small></div>
-      <div class="oc-right"><span class="status ${STATUS[o.status].tone}">${STATUS[o.status].label}</span><b>${money(o.total)}</b></div></div>
+      <div class="oc-right"><span class="status ${STATUS[o.status]?.tone || ''}">${STATUS[o.status]?.label || o.status}</span><b>${money(o.total)}</b></div></div>
     ${adminOpen === o.id ? `<div class="admin-detail"><div class="grid2">
       <div>${o.items.map(i => `<div class="row-between"><span>${esc(i.name)} ×${i.qty}</span><span>${money(i.qty * i.price)}</span></div>`).join('')}
         ${o.discount ? `<div class="row-between disc"><span>ส่วนลด ${esc(o.coupon)}</span><span>−${money(o.discount)}</span></div>` : ''}

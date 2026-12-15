@@ -9,11 +9,15 @@ const DB = {
 };
 
 const STATUS = {
-  pending:   { label: 'รอชำระเงิน',                       tone: 'warn', step: 1 },
-  review:    { label: 'รอร้านตรวจสอบยอด',                 tone: 'info', step: 2 },
-  paid:      { label: 'ชำระเงินสำเร็จ – เตรียมจัดส่ง',     tone: 'ok',   step: 3 },
-  delivered: { label: 'ส่งมอบเรียบร้อย',                  tone: 'ok',   step: 4 },
-  cancelled: { label: 'ยกเลิกแล้ว',                       tone: 'bad',  step: 0 }
+  pending:          { label: 'รอชำระเงิน',                   tone: 'warn', step: 0 },
+  review:           { label: 'รอร้านตรวจสอบสลิป',            tone: 'info', step: 1 },
+  paid:             { label: 'ชำระเงินสำเร็จ – กำลังเตรียม',  tone: 'ok',   step: 2 },
+  preparing:        { label: 'กำลังเตรียมสินค้า',             tone: 'info', step: 2 },
+  packed:           { label: 'แพ็กสินค้าแล้ว',                tone: 'info', step: 3 },
+  shipping:         { label: 'กำลังจัดส่ง',                  tone: 'info', step: 4 },
+  delivered:        { label: 'จัดส่งสำเร็จ',                 tone: 'ok',   step: 5 },
+  cancel_requested: { label: 'รอยืนยันคำขอยกเลิก',           tone: 'warn', step: -1 },
+  cancelled:        { label: 'ยกเลิกแล้ว',                   tone: 'bad',  step: -2 }
 };
 
 const COUPONS = {
@@ -34,6 +38,7 @@ const RPC_ERR = {
   day_full: 'วันที่เลือกคิวผลิตเต็มแล้ว กรุณาเลือกวันอื่น',
   invalid_coupon: 'โค้ดส่วนลดไม่ถูกต้อง',
   cannot_cancel: 'ไม่สามารถยกเลิกคำสั่งซื้อนี้ได้',
+  reason_required: 'กรุณาระบุเหตุผลการขอยกเลิก',
   cannot_submit: 'ไม่สามารถแจ้งชำระเงินสำหรับออเดอร์นี้ได้',
   invalid_slip: 'ไฟล์สลิปไม่ถูกต้อง',
   invalid_amount: 'กรุณากรอกยอดเงินที่โอนให้ถูกต้อง'
@@ -58,6 +63,9 @@ const mapOrder = r => ({
   subtotal: r.subtotal, discount: r.discount, coupon: r.coupon, shipping: r.shipping, total: r.total,
   address: r.address, pickup: { date: r.pickup_date, time: r.pickup_time }, note: r.note || '',
   adminNote: r.admin_note || '',
+  trackingNote: r.tracking_note || '',
+  cancelReason: r.cancel_reason || '',
+  prevStatus: r.prev_status || '',
   status: r.status,
   slip: r.slip_path ? { path: r.slip_path, amount: Number(r.slip_amount || 0), at: r.slip_at ? new Date(r.slip_at).getTime() : Date.now() } : null,
   history: (r.order_events || []).map(e => ({ status: e.status, at: new Date(e.at).getTime() })).sort((a, b) => a.at - b.at),
@@ -457,6 +465,28 @@ const Store = {
     if (error) return { error: RPC_ERR[error.message] || 'ยกเลิกไม่สำเร็จ' };
     await Promise.all([Store.loadProducts(), Store.loadOrders(State.user?.role === 'admin')]);
     return { ok: true };
+  },
+  async requestCancelOrder(id, reason) {
+    const { error } = await sb.rpc('request_cancel_order', { p_id: id, p_reason: reason });
+    if (error) return { error: RPC_ERR[error.message] || 'ส่งคำขอยกเลิกไม่สำเร็จ' };
+    await Store.loadOrder(id);
+    return { ok: true };
+  },
+  subscribeOrder(id, onChange) {
+    Store.unsubscribeOrder();
+    if (!State.user || !id) return;
+    State.ordersChannel = sb.channel('cust-order-' + id)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` }, async () => {
+        await Store.loadOrder(id);
+        if (typeof onChange === 'function') onChange();
+      })
+      .subscribe();
+  },
+  unsubscribeOrder() {
+    if (State.ordersChannel) {
+      sb.removeChannel(State.ordersChannel);
+      State.ordersChannel = null;
+    }
   },
   async submitSlip(id, blob, amount) {
     if (!State.user) return { error: 'กรุณาเข้าสู่ระบบ' };
