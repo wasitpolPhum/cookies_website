@@ -7,6 +7,77 @@ const CATS = {
 
 const ALLERGENS = { wheat: 'แป้งสาลี', milk: 'นม', egg: 'ไข่', nuts: 'ถั่ว', soy: 'ถั่วเหลือง' };
 
+const HERO_SLIDES = [
+  {
+    pid: 's1',
+    lines: ['CLASSIC', 'CHOC CHIP'],
+    tag: 'SIGNATURE BAKERY',
+    cardTitle: 'โฮมเมด ช็อกโกแลตชิพ',
+    sub: 'คุกกี้เนยแท้สูตรต้นตำรับ กรอบขอบนุ่มกลาง หอมคาราเมลและดาร์กช็อกโกแลตเยิ้ม ๆ อบสดใหม่ทุกวัน',
+    cardDesc: 'รสชาติขายดีอันดับหนึ่ง หอมเนยฝรั่งเศสตัดรสเค็มบาง ๆ จากเกลือทะเล',
+    img: 'img/hero/classic.jpg',
+    scale: 1,
+    bg: 'radial-gradient(circle at 82% 24%, #D98A3C 0%, rgba(217,138,60,0) 48%), radial-gradient(circle at 14% 78%, #8F4A1E 0%, rgba(143,74,30,0) 52%), linear-gradient(125deg, #2A1308 0%, #5E2E14 48%, #B86B29 100%)',
+    glow: '#E69B49',
+    ingredients: [
+      { name: 'เนยแท้ฝรั่งเศส', color: '#F3C669', score: 5 },
+      { name: 'ดาร์กช็อกชิพ', color: '#5A311E', score: 5 },
+      { name: 'คาราเมลหอม', color: '#C97B32', score: 4 }
+    ]
+  },
+  {
+    pid: 's2',
+    lines: ['DOUBLE', 'CHOCOLATE'],
+    tag: 'RICH DARK COCOA',
+    cardTitle: 'ดับเบิล ดาร์กช็อกโกแลต',
+    sub: 'โกโก้เข้มข้นเนื้อหนึบแบบบราวนี่ ผสานช็อกโกแลตสองชั้นและกานาชเข้มข้นสำหรับคนรักช็อกโกแลตแท้',
+    cardDesc: 'เข้มเต็มคำ ไม่หวานเลี่ยน ผิวกรอบนิด ๆ เนื้อในฉ่ำช็อกโกแลตละลายในปาก',
+    img: 'img/hero/double-choc.jpg',
+    scale: 1,
+    bg: 'radial-gradient(circle at 82% 24%, #8E4B2E 0%, rgba(142,75,46,0) 50%), radial-gradient(circle at 16% 80%, #4E2214 0%, rgba(78,34,20,0) 54%), linear-gradient(125deg, #130805 0%, #31170E 50%, #6B3620 100%)',
+    glow: '#B56A45',
+    ingredients: [
+      { name: 'โกโก้ดัตช์แท้', color: '#4B2416', score: 5 },
+      { name: 'ไวท์ช็อกชังก์', color: '#F6E7CE', score: 4 },
+      { name: 'กานาชเข้มข้น', color: '#7D4228', score: 5 }
+    ]
+  },
+  {
+    pid: 's3',
+    lines: ['KYOTO', 'MATCHA'],
+    tag: 'JAPANESE GREEN TEA',
+    cardTitle: 'มัทฉะ ไวท์ช็อกโกแลต',
+    sub: 'ชาเขียวมัทฉะเกรดพรีเมียมจากเกียวโต หอมเข้มข้นตัดกับไวท์ช็อกโกแลตครีมมี่หวานละมุนอย่างลงตัว',
+    cardDesc: 'กลิ่นชาเขียวแท้ชัดเจน เนื้อคุกกี้นุ่มชุ่มฉ่ำ สอดแทรกชิ้นไวท์ช็อกโกแลตคำโต',
+    img: 'img/hero/matcha.jpg',
+    scale: 1,
+    bg: 'radial-gradient(circle at 82% 24%, #88A84C 0%, rgba(136,168,76,0) 50%), radial-gradient(circle at 14% 78%, #345229 0%, rgba(52,82,41,0) 54%), linear-gradient(125deg, #111F10 0%, #274421 48%, #638236 100%)',
+    glow: '#9FC260',
+    ingredients: [
+      { name: 'มัทฉะเกียวโต', color: '#6E8E3E', score: 5 },
+      { name: 'ไวท์ช็อกครีม', color: '#FFF4DC', score: 5 },
+      { name: 'เนยสดโฮมเมด', color: '#E8C984', score: 4 }
+    ]
+  },
+  {
+    pid: 's4',
+    lines: ['RED VELVET', 'CREAM CHEESE'],
+    tag: 'VELVET INDULGENCE',
+    cardTitle: 'เรดเวลเวท ครีมชีส',
+    sub: 'คุกกี้เนื้อกำมะหยี่สีแดงทับทิม สอดไส้ครีมชีสเนียนนุ่มเปรี้ยวหวานกำลังดี ละมุนตั้งแต่คำแรก',
+    cardDesc: 'หอมกลิ่นโกโก้อ่อน ๆ ตัดกับไส้ครีมชีสสดแท้เยิ้ม ๆ อบร้อนสดใหม่ทุกชิ้น',
+    img: 'img/hero/red-velvet.jpg',
+    scale: 0.9,
+    bg: 'radial-gradient(circle at 82% 24%, #C84B5C 0%, rgba(200,75,92,0) 50%), radial-gradient(circle at 14% 78%, #6E1826 0%, rgba(110,24,38,0) 54%), linear-gradient(125deg, #21080E 0%, #571522 48%, #A53445 100%)',
+    glow: '#E06878',
+    ingredients: [
+      { name: 'แป้งเรดเวลเวท', color: '#9E2434', score: 5 },
+      { name: 'ครีมชีสสดแท้', color: '#FFF5E8', score: 5 },
+      { name: 'ไวท์ช็อกขูด', color: '#F3DFC1', score: 4 }
+    ]
+  }
+];
+
 const DEFAULT_PRODUCTS = [
   // ขายแยกชิ้น
   { id: 's1', cat: 'single', name: 'Classic Chocolate Chip', flavor: 'ช็อกโกแลตชิพ', desc: 'สูตรต้นตำรับ หอมเนย ช็อกโกแลตชิพเยิ้ม ๆ กรอบขอบนุ่มกลาง', price: 25, pieces: 1, stock: 60, allergens: ['wheat', 'milk', 'egg', 'soy'], ingredients: 'แป้งสาลี เนยแท้ น้ำตาลทรายแดง ไข่ไก่ ช็อกโกแลตชิพ วานิลลา', dough: '#DDA864', chip: '#4A2A1A', best: true },

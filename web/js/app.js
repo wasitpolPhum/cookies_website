@@ -17,6 +17,7 @@ async function route() {
   const parts = pathPart.split('/').filter(Boolean); const name = parts[0] || 'home';
   const q = Object.fromEntries(new URLSearchParams(qs));
   closeModal();
+  stopShowcase();
 
   if (GUARDED.includes(name) && !Store.me()) {
     DB.set('next', '#/' + raw);
@@ -51,10 +52,149 @@ async function route() {
   slipData = null; slipBlob = null;
 }
 
-/* ---------- Scroll Reveal, Parallax & Fly-to-Cart ---------- */
+/* ---------- Scroll Reveal, Showcase Vortex Morph & Fly-to-Cart ---------- */
 let revealObs = null;
+let scTimer = null;
+let scState = { idx: 0, busy: false, paused: false };
+
+function stopShowcase() {
+  if (scTimer) { clearInterval(scTimer); scTimer = null; }
+}
+
+function goShowcase(targetIdx, forcedDir) {
+  const root = $('#heroShowcase');
+  if (!root || scState.busy) return;
+  const total = HERO_SLIDES.length;
+  const next = ((targetIdx % total) + total) % total;
+  if (next === scState.idx) return;
+  const dir = forcedDir || (next > scState.idx ? 1 : -1);
+  const prev = scState.idx;
+  scState.busy = true;
+  scState.idx = next;
+  const slide = HERO_SLIDES[next];
+
+  // 1. Background crossfade + glow shift
+  root.style.setProperty('--sc-glow', slide.glow);
+  $$('[data-sc-bg]', root).forEach((el, i) => el.classList.toggle('is-active', i === next));
+
+  // 2. Masked vertical slot-roll title transition
+  const mask = $('#scTitleMask');
+  const oldSlot = $('[data-sc-title]', mask);
+  const newSlot = document.createElement('div');
+  newSlot.className = 'sc-title-slot ' + (dir > 0 ? 'in-next' : 'in-prev');
+  newSlot.dataset.scTitle = '';
+  newSlot.innerHTML = slide.lines.map(l => `<span>${l}</span>`).join('');
+  if (oldSlot) {
+    oldSlot.removeAttribute('data-sc-title');
+    oldSlot.classList.add(dir > 0 ? 'out-next' : 'out-prev');
+    setTimeout(() => oldSlot.remove(), 760);
+  }
+  mask.appendChild(newSlot);
+
+  // 3. Subtitle glide
+  const sub = $('#scSub');
+  if (sub) {
+    sub.classList.add('is-swapping');
+    setTimeout(() => { sub.textContent = slide.sub; sub.classList.remove('is-swapping'); }, 220);
+  }
+
+  // 4. Center cookie Vortex Spin-Morph + burst rings
+  const dishes = $$('[data-sc-dish]', root);
+  const outDish = dishes[prev];
+  const inDish = dishes[next];
+  const vortex = $('#scVortex');
+  if (vortex) {
+    vortex.classList.remove('burst-next', 'burst-prev');
+    void vortex.offsetWidth;
+    vortex.classList.add(dir > 0 ? 'burst-next' : 'burst-prev');
+  }
+  if (outDish) {
+    outDish.classList.remove('is-active', 'is-enter-next', 'is-enter-prev', 'is-exit-next', 'is-exit-prev');
+    void outDish.offsetWidth;
+    outDish.classList.add(dir > 0 ? 'is-exit-next' : 'is-exit-prev');
+  }
+  if (inDish) {
+    inDish.classList.remove('is-active', 'is-exit-next', 'is-exit-prev', 'is-enter-next', 'is-enter-prev');
+    void inDish.offsetWidth;
+    inDish.classList.add(dir > 0 ? 'is-enter-next' : 'is-enter-prev');
+  }
+
+  // 5. Right frosted-glass horizontal card deck slide
+  const track = $('#scTrack');
+  if (track) track.style.setProperty('--sc-idx', next);
+  $$('[data-sc-card]', root).forEach((c, i) => c.classList.toggle('is-active', i === next));
+
+  // 6. Dots & counter
+  const dots = $$('.sc-dot', root);
+  dots.forEach((d, i) => {
+    d.classList.remove('is-active');
+    if (i === next) { void d.offsetWidth; d.classList.add('is-active'); }
+  });
+  const counter = $('#scCounter');
+  if (counter) counter.textContent = `0${next + 1} / 0${total}`;
+
+  setTimeout(() => {
+    if (outDish) outDish.classList.remove('is-exit-next', 'is-exit-prev');
+    if (inDish) { inDish.classList.remove('is-enter-next', 'is-enter-prev'); inDish.classList.add('is-active'); }
+    scState.busy = false;
+  }, 930);
+}
+
+function initShowcase() {
+  stopShowcase();
+  const root = $('#heroShowcase');
+  if (!root) return;
+  scState = { idx: 0, busy: false, paused: false };
+  const track = $('#scTrack');
+  if (track) track.style.setProperty('--sc-idx', 0);
+
+  // Subtle mouse parallax on centerpiece cookie
+  const stage = $('#scStage');
+  if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.addEventListener('mousemove', e => {
+      const r = root.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      const img = $('.sc-dish.is-active img', stage);
+      if (img) img.style.transform = `translate3d(${(nx * 22).toFixed(1)}px, ${(ny * 18).toFixed(1)}px, 0) rotate(${(nx * 5).toFixed(1)}deg)`;
+    });
+    root.addEventListener('mouseleave', () => {
+      $$('.sc-dish img', stage).forEach(img => { img.style.transform = ''; });
+    });
+  }
+
+  // Click peeking card to jump to that flavor
+  root.addEventListener('click', e => {
+    const card = e.target.closest('[data-sc-card]');
+    if (!card || e.target.closest('button, a')) return;
+    const i = +card.dataset.scCard;
+    if (i !== scState.idx) { resetAuto(); goShowcase(i, i > scState.idx ? 1 : -1); }
+  });
+
+  // Touch swipe on mobile
+  let sx = 0;
+  root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 48) { resetAuto(); goShowcase(scState.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+  }, { passive: true });
+
+  root.addEventListener('mouseenter', () => { scState.paused = true; });
+  root.addEventListener('mouseleave', () => { scState.paused = false; });
+
+  const resetAuto = () => {
+    stopShowcase();
+    scTimer = setInterval(() => {
+      if (!scState.paused && !document.hidden && $('#heroShowcase')) goShowcase(scState.idx + 1, 1);
+    }, 5600);
+  };
+  root._resetAuto = resetAuto;
+  resetAuto();
+}
+
 function initEffects() {
   if (revealObs) revealObs.disconnect();
+  initShowcase();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targets = $$('.sec-head, .cat-card, .product, .feat, .how li, .promo, .cta-band, .order-card, .c-card, .stat', $('#app'));
   if (!targets.length) return;
@@ -75,27 +215,6 @@ function initEffects() {
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
     targets.forEach(el => revealObs.observe(el));
-  }
-
-  // Hero subtle mouse parallax
-  const hero = $('.hero', $('#app'));
-  if (hero && !reduce) {
-    const cookies = $$('.hero-cookie', hero);
-    const blob = $('.hero-blob', hero);
-    hero.addEventListener('mousemove', e => {
-      const r = hero.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5;
-      const ny = (e.clientY - r.top) / r.height - 0.5;
-      cookies.forEach((c, idx) => {
-        const depth = (idx + 1) * 9;
-        c.style.transform = `translate3d(${(nx * depth).toFixed(1)}px, ${(ny * depth).toFixed(1)}px, 0)`;
-      });
-      if (blob) blob.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 14).toFixed(1)}px, 0)`;
-    });
-    hero.addEventListener('mouseleave', () => {
-      cookies.forEach(c => { c.style.transform = ''; });
-      if (blob) blob.style.transform = '';
-    });
   }
 }
 
@@ -158,6 +277,13 @@ const A = {
   'modal-close-bg': (el, e) => { if (e.target === el) closeModal(); },
   'q-inc': el => { const i = $('input', el.closest('.qty')); i.value = Math.min(99, (+i.value || 1) + 1); },
   'q-dec': el => { const i = $('input', el.closest('.qty')); i.value = Math.max(1, (+i.value || 1) - 1); },
+  'sc-next': () => { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx + 1, 1); },
+  'sc-prev': () => { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx - 1, -1); },
+  'sc-go': el => { const i = +el.dataset.i; $('#heroShowcase')?._resetAuto?.(); goShowcase(i, i >= scState.idx ? 1 : -1); },
+  'sc-buy': el => {
+    const p = Store.product(el.dataset.id);
+    if (p && Store.addToCart(p.id, 1)) { flyToCart(el); toast(`เพิ่ม ${p.name} ลงตะกร้าแล้ว`); }
+  },
   'add': el => {
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i.value) || 1);
     if (Store.addToCart(el.dataset.id, qty)) { flyToCart(el); toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit}`); i.value = 1; }
@@ -214,7 +340,13 @@ document.addEventListener('click', e => {
   if (el.getAttribute('href') === '#') e.preventDefault();
   fn(el, e);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ($('#heroShowcase') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+    if (e.key === 'ArrowRight') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx + 1, 1); }
+    if (e.key === 'ArrowLeft') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx - 1, -1); }
+  }
+});
 
 /* ---------- submit ---------- */
 const FORMS = {
