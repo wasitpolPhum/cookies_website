@@ -20,11 +20,16 @@ const State = {
 const Api = {
   isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
 
-  /* ---- Auth (Admin Only) ---- */
+  /* ---- Auth (Admin Allowlist Only) ---- */
+  isAllowedAdmin(user) {
+    const email = (user?.email || '').trim().toLowerCase();
+    return ALLOWED_ADMINS.includes(email) && user?.app_metadata?.role === 'admin';
+  },
+
   async checkSession() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.user) { State.admin = null; return null; }
-    if (session.user.app_metadata?.role !== 'admin') {
+    if (!Api.isAllowedAdmin(session.user)) {
       await sb.auth.signOut();
       State.admin = null;
       return null;
@@ -39,9 +44,16 @@ const Api = {
   },
 
   async login(email, password) {
-    const { data, error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-    if (error) return { error: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' };
-    if (data.user?.app_metadata?.role !== 'admin') {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!ALLOWED_ADMINS.includes(clean)) {
+      return { error: 'อีเมลนี้ไม่ได้รับอนุญาตให้เข้าสู่ระบบผู้ดูแลร้าน' };
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email: clean, password });
+    if (error) {
+      if (/not confirmed/i.test(error.message || '')) return { error: 'กรุณายืนยันอีเมลก่อนเข้าสู่ระบบแอดมิน' };
+      return { error: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (หากยังไม่เคยตั้งรหัสผ่าน กรุณาสมัครสมาชิกที่หน้าร้านด้วยอีเมลแอดมินก่อน)' };
+    }
+    if (!Api.isAllowedAdmin(data.user)) {
       await sb.auth.signOut();
       return { error: 'บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin)' };
     }

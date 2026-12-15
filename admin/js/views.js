@@ -64,14 +64,15 @@ Views.login = () => `
       <div><strong>${SHOP_NAME}</strong><small>ADMIN CONSOLE</small></div>
     </div>
     <h1>เข้าสู่ระบบผู้ดูแลร้าน</h1>
-    <p class="muted">จัดการออเดอร์ ตรวจอนุมัติสลิป สินค้า ลูกค้า และแชทสดกับลูกค้าผ่าน Supabase</p>
+    <p class="muted">จำกัดสิทธิ์เฉพาะอีเมลผู้ดูแลร้านที่ได้รับอนุญาตเท่านั้น</p>
     <form id="adminLoginForm" novalidate>
-      <label class="field"><span>อีเมลแอดมิน</span><input name="email" type="email" value="${ADMIN_HINT.email}" placeholder="admin@cookiehouse.shop" autocomplete="username" required></label>
+      <label class="field"><span>อีเมลแอดมิน</span><input name="email" type="email" placeholder="กรอกอีเมลแอดมิน" autocomplete="username" required></label>
       <label class="field"><span>รหัสผ่าน</span><input name="password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required></label>
       <em class="err block" id="loginErr"></em>
       <button class="btn btn-primary btn-block btn-lg" type="submit">เข้าสู่ระบบแอดมิน</button>
     </form>
     <div class="login-foot">
+      <p class="muted sm" style="margin-bottom:8px">ยังไม่เคยตั้งรหัสผ่านสำหรับอีเมลแอดมิน? <a href="${STOREFRONT_URL}#/signup">สมัครสมาชิกที่นี่ก่อน</a></p>
       <a href="${STOREFRONT_URL}">${ICON.ext} กลับไปหน้าร้านลูกค้า</a>
     </div>
   </div>

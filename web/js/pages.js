@@ -216,8 +216,7 @@ Pages.login = () => Store.me() ? (go('#/home'), '') : authShell('เข้าส
     ${field({ name: 'password', label: 'รหัสผ่าน', type: 'password' })}
     <div class="right"><a href="#" data-act="forgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn btn-primary btn-block btn-lg">เข้าสู่ระบบ</button>
-  </form>
-  <p class="demo-note">บัญชีแอดมินสาธิต: <b>${ADMIN_DEMO.email}</b> / <b>${ADMIN_DEMO.password}</b></p>`, 'ยังไม่มีบัญชี? <a href="#/signup">สมัครสมาชิก</a>');
+  </form>`, 'ยังไม่มีบัญชี? <a href="#/signup">สมัครสมาชิก</a>');
 
 function openEmailVerifyModal(email) {
   let cooldown = 60;

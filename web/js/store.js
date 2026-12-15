@@ -211,7 +211,7 @@ const Store = {
       lastName: prof?.last_name || u.user_metadata?.last_name || '',
       phone: prof?.phone || u.user_metadata?.phone || '',
       email: prof?.email || (u.email && !u.email.endsWith('@phone.cookiehouse.shop') ? u.email : ''),
-      role: u.app_metadata?.role === 'admin' ? 'admin' : 'customer',
+      role: (u.app_metadata?.role === 'admin' && ALLOWED_ADMINS.includes((u.email || '').toLowerCase())) ? 'admin' : 'customer',
       addresses: (addrs || []).map(mapAddress),
       lastLoginAt: prof?.last_login_at || null
     };

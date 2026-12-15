@@ -4,7 +4,7 @@ const SUPABASE_KEY = 'sb_publishable_SrbfntY0Kdqb5uZsr8gC_A_cYc_UudY';
 
 const SHOP_NAME = 'THE COOKIE HOUSE';
 const STOREFRONT_URL = '/';
-const ADMIN_HINT = { email: 'admin@cookiehouse.shop' };
+const ALLOWED_ADMINS = ['wasitphum.k@gmail.com', 'pornphum.k@gmail.com'];
 
 const CATS = {
   single: { label: 'คุกกี้ขายแยกชิ้น', short: 'ขายแยกชิ้น', unit: 'ชิ้น' },

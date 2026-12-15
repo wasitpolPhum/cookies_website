@@ -20,5 +20,5 @@ const SHOP = {
   }
 };
 
-/* บัญชีแอดมินเริ่มต้นบน Supabase */
-const ADMIN_DEMO = { email: 'admin@cookiehouse.shop', password: 'admin1234' };
+/* อีเมลที่ได้รับอนุญาตให้เข้าถึงระบบแอดมิน */
+const ALLOWED_ADMINS = ['wasitphum.k@gmail.com', 'pornphum.k@gmail.com'];
