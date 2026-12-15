@@ -179,14 +179,17 @@ function initShowcase() {
     if (Math.abs(dx) > 48) { resetAuto(); goShowcase(scState.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
   }, { passive: true });
 
-  root.addEventListener('mouseenter', () => { scState.paused = true; });
-  root.addEventListener('mouseleave', () => { scState.paused = false; });
+  const panel = $('.sc-panel', root);
+  if (panel) {
+    panel.addEventListener('mouseenter', () => { scState.paused = true; });
+    panel.addEventListener('mouseleave', () => { scState.paused = false; });
+  }
 
   const resetAuto = () => {
     stopShowcase();
     scTimer = setInterval(() => {
       if (!scState.paused && !document.hidden && $('#heroShowcase')) goShowcase(scState.idx + 1, 1);
-    }, 5600);
+    }, 3800);
   };
   root._resetAuto = resetAuto;
   resetAuto();
