@@ -56,7 +56,7 @@ let revealObs = null;
 function initEffects() {
   if (revealObs) revealObs.disconnect();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const targets = $$('.sec-head, .cat-card, .product, .feat, .how li, .rev, .promo, .cta-band, .order-card, .c-card, .stat', $('#app'));
+  const targets = $$('.sec-head, .cat-card, .product, .feat, .how li, .promo, .cta-band, .order-card, .c-card, .stat', $('#app'));
   if (!targets.length) return;
   const groupCount = new WeakMap();
   targets.forEach(el => {
@@ -173,7 +173,7 @@ const A = {
     DB.set('coupon', c); toast(`ใช้โค้ด ${c} แล้ว (${COUPONS[c].label})`); route();
   },
   'to-checkout': () => { if (!Store.cartLines().length) return; go('#/checkout'); },
-  'copy': el => { navigator.clipboard?.writeText(el.dataset.v).then(() => toast('คัดลอกเลขบัญชีแล้ว')); },
+  'copy': el => { navigator.clipboard?.writeText(el.dataset.v).then(() => toast(`คัดลอก ${el.dataset.v} แล้ว`)); },
   'cancel-order': async el => {
     if (!confirm('ต้องการยกเลิกคำสั่งซื้อนี้หรือไม่?')) return;
     const r = await Store.cancelOrder(el.dataset.id);

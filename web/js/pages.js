@@ -1,7 +1,9 @@
 /* ====== หน้าฝั่งลูกค้า ====== */
 const Pages = {};
 
-const sectionHead = (eyebrow, title, sub = '') => `<div class="sec-head"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><div class="orn" aria-hidden="true"><span></span><i></i><span></span></div>${sub ? `<p>${sub}</p>` : ''}</div>`;
+const sectionHead = (eyebrow, title, sub = '') => `<div class="sec-head"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><div class="orn" aria-hidden="true"><span></span><i></i><b></b><i></i><span></span></div>${sub ? `<p>${sub}</p>` : ''}</div>`;
+
+const waveSVG = (cls = '') => `<div class="wave-sep ${cls}" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M0,28 C240,56 480,0 720,26 C960,52 1200,4 1440,28 L1440,54 L0,54 Z"/></svg></div>`;
 
 /* ---------- หน้าแรก ---------- */
 Pages.home = () => {
@@ -12,14 +14,20 @@ Pages.home = () => {
   return `
   <section class="hero"><div class="wrap hero-in">
     <div class="hero-text">
-      <span class="eyebrow">Chocolate chip cookies · Homemade Cookies</span>
+      <span class="eyebrow"><i class="ey-line"></i>Homemade Artisan Bakery</span>
       <h1>ความสุขชิ้นเล็ก ๆ<em>ที่อบสดใหม่ทุกวัน</em></h1>
       <p>คุกกี้โฮมเมด หอมเนย กรอบนอกนุ่มใน คัดสรรวัตถุดิบคุณภาพเพื่อทุกช่วงเวลาพิเศษ</p>
       <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#/products">เลือกซื้อคุกกี้ของเรา</a><a class="btn btn-ghost btn-lg" href="#/products?cat=large">ชุดกล่องของขวัญ</a></div>
       <div class="hero-badges"><span>${ICON.truck} FREE SHIPPING</span><span>${ICON.flame} อบสดใหม่ทุกวัน</span><span>${ICON.gift} แพ็กของขวัญได้</span></div>
     </div>
     <div class="hero-art">
+      <div class="hero-arch" aria-hidden="true"></div>
       <div class="hero-blob"></div>
+      <svg class="hero-ring" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><path id="ringPath" d="M200,200 m-174,0 a174,174 0 1,1 348,0 a174,174 0 1,1 -348,0"/></defs>
+        <circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity=".32"/>
+        <text font-size="11.5" letter-spacing="5.2" fill="currentColor" opacity=".48"><textPath href="#ringPath">BAKED FRESH DAILY • HOMEMADE WITH LOVE • THE COOKIE HOUSE • PREMIUM INGREDIENTS • </textPath></text>
+      </svg>
       <span class="hero-dot d1" aria-hidden="true"></span>
       <span class="hero-dot d2" aria-hidden="true"></span>
       <span class="hero-dot d3" aria-hidden="true"></span>
@@ -33,59 +41,56 @@ Pages.home = () => {
   <section class="section"><div class="wrap">
     ${sectionHead('Our Cookies', 'เลือกความอร่อยในแบบของคุณ', 'ทานเอง ฝากเพื่อน หรือมอบเป็นของขวัญ เรามีให้เลือกครบ')}
     <div class="cat-grid">
-      ${Object.entries(CATS).map(([k, c]) => {
+      ${Object.entries(CATS).map(([k, c], idx) => {
         const sample = prods.find(p => p.cat === k);
         return `<a class="cat-card" href="#/products?cat=${k}">
+          <span class="cat-num">0${idx + 1}</span>
           <div class="cat-art">${sample ? productArt(sample) : ''}</div>
           <h3>${c.short}</h3><p>${c.sub}</p>
           <span class="cat-from">เริ่มต้น ${price(Math.min(...prods.filter(p => p.cat === k).map(p => p.price)))}</span>
-          <span class="cat-go">ดูสินค้า →</span></a>`;
+          <span class="cat-go">เลือกชมสินค้า →</span></a>`;
       }).join('')}
     </div>
   </div></section>
 
+  ${waveSVG('to-alt')}
   <section class="section alt"><div class="wrap">
     ${sectionHead('Best Sellers', 'เมนูขายดีของร้าน', 'รสชาติที่ลูกค้ากลับมาสั่งซ้ำบ่อยที่สุด')}
     <div class="grid-products">${best.map(productCard).join('')}</div>
-    <div class="center mt"><a class="btn btn-ghost" href="#/products">ดูสินค้าทั้งหมด →</a></div>
+    <div class="center mt"><a class="btn btn-ghost btn-lg" href="#/products">ดูสินค้าทั้งหมด →</a></div>
   </div></section>
+  ${waveSVG('from-alt')}
 
   <section class="section"><div class="wrap">
     <div class="promo">
-      <div><span class="eyebrow light">FREE SHIPPING</span><h2>จัดส่งฟรีทุกออเดอร์</h2><p>ไม่มีขั้นต่ำ ไม่มีค่าส่งแอบแฝง ยอดชำระคิดจากราคาสินค้าเท่านั้น</p></div>
-      <div class="promo-code"><small>สมาชิกใหม่ใช้โค้ด</small><b>WELCOME20</b><small>ลด 20 บาททันที</small></div>
+      <div class="promo-copy"><span class="eyebrow light">FREE SHIPPING</span><h2>จัดส่งฟรีทุกออเดอร์</h2><p>ไม่มีขั้นต่ำ ไม่มีค่าส่งแอบแฝง ยอดชำระคิดจากราคาสินค้าเท่านั้น</p></div>
+      <button type="button" class="promo-code" data-act="copy" data-v="WELCOME20" title="คลิกเพื่อคัดลอกโค้ด"><small>สมาชิกใหม่ใช้โค้ด</small><b>WELCOME20</b><small>ลด 20 บาท · แตะเพื่อคัดลอก</small></button>
     </div>
   </div></section>
 
-  <section class="section"><div class="wrap">
-    ${sectionHead('Why Us', 'ทำไมต้อง ' + SHOP.name)}
+  <section class="section tight"><div class="wrap">
+    ${sectionHead('Why Us', 'ความตั้งใจในทุกชิ้นที่อบ')}
     <div class="feat-grid">
       ${[[ICON.award, 'เนยแท้ วัตถุดิบคุณภาพ', 'คัดเนยและช็อกโกแลตคุณภาพดี ไม่ใส่สารกันบูด'], [ICON.flame, 'อบสดใหม่ตามออเดอร์', 'อบตามวันที่คุณเลือกรับ ได้คุกกี้สดหอมที่สุด'], [ICON.gift, 'แพ็กของขวัญพร้อมการ์ด', 'เขียนการ์ดอวยพรให้ฟรี ใส่หมายเหตุตอนสั่งซื้อได้'], [ICON.shield, 'ติดตามสถานะได้', 'ดูสถานะคำสั่งซื้อตั้งแต่ชำระเงินจนเตรียมจัดส่ง']]
         .map(([i, t, d]) => `<div class="feat"><span class="feat-ico">${i}</span><h4>${t}</h4><p>${d}</p></div>`).join('')}
     </div>
   </div></section>
 
+  ${waveSVG('to-alt')}
   <section class="section alt"><div class="wrap">
     ${sectionHead('How to Order', 'สั่งง่าย ๆ ใน 4 ขั้นตอน')}
     <ol class="how">
-      <li><i>1</i><h4>เลือกคุกกี้</h4><p>เลือกรสชาติ กล่อง และจำนวน</p></li>
-      <li><i>2</i><h4>เลือกที่อยู่ &amp; วันรับ</h4><p>ใช้ที่อยู่เดิมหรือเพิ่มใหม่ แล้วเลือกวัน-เวลา</p></li>
-      <li><i>3</i><h4>โอนเงิน</h4><p>สแกน QR หรือโอนผ่านเลขบัญชี</p></li>
-      <li><i>4</i><h4>อัปโหลดสลิป</h4><p>ยอดตรง ขึ้นสถานะเตรียมจัดส่งทันที</p></li>
+      <li><i>01</i><h4>เลือกคุกกี้</h4><p>เลือกรสชาติ กล่อง และจำนวน</p></li>
+      <li><i>02</i><h4>เลือกที่อยู่ &amp; วันรับ</h4><p>ใช้ที่อยู่เดิมหรือเพิ่มใหม่ แล้วเลือกวัน-เวลา</p></li>
+      <li><i>03</i><h4>โอนเงิน</h4><p>สแกน QR หรือโอนผ่านเลขบัญชี</p></li>
+      <li><i>04</i><h4>อัปโหลดสลิป</h4><p>ยอดตรง ขึ้นสถานะเตรียมจัดส่งทันที</p></li>
     </ol>
   </div></section>
-
-  <section class="section"><div class="wrap">
-    ${sectionHead('Reviews', 'เสียงจากลูกค้าของเรา')}
-    <div class="rev-grid">
-      ${[['คุณมะปราง', 'ซื้อกล่องใหญ่ไปเป็นของขวัญวันเกิด คนรับชอบมาก กล่องสวย คุกกี้นุ่มหอมเนยสุด ๆ'], ['คุณพีท', 'Double Chocolate เข้มข้นมาก ไม่หวานเกินไป สั่งซ้ำทุกสัปดาห์เลยครับ'], ['คุณแพรว', 'ส่งฟรีด้วย ติดตามสถานะง่าย แพ็กดีมาก คุกกี้ไม่แตกเลยค่ะ']]
-        .map(([n, t]) => `<figure class="rev">${starsHTML(5)}<blockquote>“${t}”</blockquote><figcaption>— ${n}</figcaption></figure>`).join('')}
-    </div>
-  </div></section>
+  ${waveSVG('from-alt')}
 
   <section class="section"><div class="wrap"><div class="cta-band">
-    <div><h2>มีคำถาม? คุยกับเราได้เลย</h2><p>โทรหรือแอดไลน์เพื่อสั่งทำพิเศษ ออเดอร์จำนวนมาก หรือของขวัญองค์กร</p></div>
-    <div class="cta-actions"><a class="btn btn-accent" href="tel:${SHOP.phoneTel}">${ICON.phone} ${SHOP.phoneDisplay}</a><a class="btn btn-light" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat} LINE ${SHOP.lineId}</a></div>
+    <div class="cta-copy"><span class="eyebrow">Custom Orders &amp; Gifts</span><h2>มีคำถาม? คุยกับเราได้เลย</h2><p>โทรหรือแอดไลน์เพื่อสั่งทำพิเศษ ออเดอร์จำนวนมาก หรือของขวัญองค์กร</p></div>
+    <div class="cta-actions"><a class="btn btn-primary btn-lg" href="tel:${SHOP.phoneTel}">${ICON.phone} ${SHOP.phoneDisplay}</a><a class="btn btn-light btn-lg" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat} LINE ${SHOP.lineId}</a></div>
   </div></div></section>`;
 };
 

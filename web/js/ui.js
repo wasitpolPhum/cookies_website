@@ -109,6 +109,7 @@ function productCard(p) {
     <button class="p-art" data-act="p-detail" data-id="${p.id}" aria-label="ดูรายละเอียด ${esc(p.name)}">
       ${p.best ? '<span class="tag tag-best">ขายดี</span>' : ''}${stockTag}
       ${productArt(p)}
+      <span class="p-quick">ดูรายละเอียด</span>
     </button>
     <div class="p-body">
       <span class="p-cat">${CATS[p.cat].short}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
@@ -176,7 +177,8 @@ function renderHeader() {
 }
 
 function renderFooter() {
-  $('#siteFooter').innerHTML = `<div class="wrap foot-grid">
+  $('#siteFooter').innerHTML = `<div class="foot-wave" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M0,26 C320,58 640,0 960,28 C1180,46 1340,14 1440,24 L1440,54 L0,54 Z"/></svg></div>
+  <div class="wrap foot-grid">
     <div><a class="brand light" href="#/home">${Theme.logoHTML()}<span class="brand-text"><strong>${SHOP.name}</strong><small>${SHOP.tagline}</small></span></a>
       <p>คุกกี้โฮมเมด อบสดใหม่ทุกวัน คัดสรรวัตถุดิบคุณภาพเพื่อทุกช่วงเวลาพิเศษ</p></div>
     <div><h4>เมนู</h4><a href="#/products">สินค้าทั้งหมด</a><a href="#/orders">คำสั่งซื้อของฉัน</a><a href="#/contact">ติดต่อร้าน</a></div>
