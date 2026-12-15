@@ -820,7 +820,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .chip:has(input:checked){background:var(--primary);border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 16px -10px var(--primary)}
 .chip:has(input:checked) *{color:var(--on-primary)}
 .chip.dis{opacity:.45;cursor:not-allowed;background:var(--alt)}
-.chips.times .chip{min-width:150px;flex-direction:row;justify-content:center}
+.chips.times .chip{min-width:140px;flex-direction:row;justify-content:center}
+.custom-time{margin-top:14px;max-width:280px;animation:fadeDown .26s var(--ease)}
+.custom-time[hidden]{display:none}
 .sm-chip{min-width:0;padding:6px 14px}
 .chip-btn{padding:7px 16px;border-radius:99px;background:color-mix(in srgb,var(--soft) 50%,transparent);font-size:.86rem;font-weight:500;color:var(--primary);transition:.25s var(--ease)}
 .chip-btn:hover{background:var(--soft)}

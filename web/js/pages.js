@@ -357,7 +357,16 @@ Pages.checkout = () => {
         <div class="chips">${days.map(dateChip).join('')}</div>
         <em class="err block" id="dateErr"></em>
         <h4 class="mt-s">ช่วงเวลา</h4>
-        <div class="chips times">${slots.times.map(t => `<label class="chip"><input type="radio" name="time" value="${esc(t)}"><b>${esc(t)} น.</b></label>`).join('')}</div>
+        <div class="chips times">
+          ${slots.times.map(t => `<label class="chip"><input type="radio" name="time" value="${esc(t)}"><b>${esc(t)} น.</b></label>`).join('')}
+          <label class="chip"><input type="radio" name="time" value="สะดวกทุกเวลา"><b>สะดวกทุกเวลา</b></label>
+          <label class="chip"><input type="radio" name="time" value="__custom__"><b>กำหนดเวลาเอง</b></label>
+        </div>
+        <div id="customTimeBox" class="custom-time" hidden>
+          <label class="field"><span>เลือกเวลาที่ต้องการ (เลือกเวลาไหนก็ได้) <b class="req">*</b></span>
+            <input type="time" name="customTime" value="10:00">
+            <em class="err"></em></label>
+        </div>
         <em class="err block" id="timeErr"></em>
       </div>
 
@@ -400,10 +409,12 @@ Pages.payment = ([id]) => {
   </div></section>`;
 };
 
+function fmtPickupTime(t) { return t === 'สะดวกทุกเวลา' ? t : `เวลา ${esc(t)} น.`; }
+
 function orderSummary(o) {
   return `<h3>รายการสั่งซื้อ</h3>${summaryRows(o.items.map(i => ({ name: `${i.name} × ${i.qty}`, amt: i.qty * i.price })), o.subtotal, o.discount, o.total, o.coupon)}
   <div class="info-block"><b class="ico-label">${ICON.pin} ที่อยู่จัดส่ง</b><p>${esc(o.address.first)} ${esc(o.address.last)} · ${esc(o.address.phone)}<br>${esc(addrText(o.address))}</p></div>
-  <div class="info-block"><b class="ico-label">${ICON.calendar} วันรับคุกกี้</b><p>${fmtDate(o.pickup.date)}<br>เวลา ${esc(o.pickup.time)} น.</p></div>
+  <div class="info-block"><b class="ico-label">${ICON.calendar} วันรับคุกกี้</b><p>${fmtDate(o.pickup.date)}<br>${fmtPickupTime(o.pickup.time)}</p></div>
   ${o.note ? `<div class="info-block"><b class="ico-label">${ICON.note} หมายเหตุ</b><p>${esc(o.note)}</p></div>` : ''}`;
 }
 
@@ -435,7 +446,7 @@ Pages.order = ([id], q) => {
   const banner = {
     pending: `<div class="banner warn"><span class="banner-ico">${ICON.clock}</span><div><h2>รอชำระเงิน</h2><p>กรุณาชำระเงินและอัปโหลดสลิปเพื่อยืนยันคำสั่งซื้อ</p></div><a class="btn btn-primary" href="#/payment/${o.id}">ชำระเงิน</a></div>`,
     review: `<div class="banner info"><span class="banner-ico">${ICON.search}</span><div><h2>ร้านกำลังตรวจสอบยอดเงิน</h2><p>ยอดที่แจ้งไม่ตรงกับยอดคำสั่งซื้อ (${money(o.slip?.amount || 0)} จาก ${money(o.total)}) ร้านจะตรวจสอบและยืนยันให้เร็วที่สุด</p></div></div>`,
-    paid: `<div class="banner ok"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>เสร็จสิ้น ชำระเงินสำเร็จ – เตรียมจัดส่ง</h2><p>ร้านกำลังเตรียมคุกกี้ของคุณ รับสินค้า${fmtDate(o.pickup.date)} เวลา ${esc(o.pickup.time)} น.</p></div></div>`,
+    paid: `<div class="banner ok"><span class="banner-ico pop">${ICON.checkCircle}</span><div><h2>เสร็จสิ้น ชำระเงินสำเร็จ – เตรียมจัดส่ง</h2><p>ร้านกำลังเตรียมคุกกี้ของคุณ รับสินค้า${fmtDate(o.pickup.date)} ${fmtPickupTime(o.pickup.time)}</p></div></div>`,
     delivered: `<div class="banner ok"><span class="banner-ico">${ICON.gift}</span><div><h2>ส่งมอบเรียบร้อย</h2><p>ขอบคุณที่อุดหนุนนะคะ หวังว่าคุกกี้จะอร่อยถูกใจ</p></div></div>`,
     cancelled: `<div class="banner bad"><span class="banner-ico">${ICON.x}</span><div><h2>คำสั่งซื้อนี้ถูกยกเลิก</h2></div></div>`
   }[o.status];

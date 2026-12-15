@@ -485,8 +485,14 @@ const FORMS = {
     } else {
       if (!validateAddr(f, 'n_')) ok = false; else address = readAddr(f, 'n_');
     }
+    let pickupTime = d.time;
     if (!d.date) { $('#dateErr').textContent = 'กรุณาเลือกวันที่ต้องการรับคุกกี้'; ok = false; }
-    if (!d.time) { $('#timeErr').textContent = 'กรุณาเลือกช่วงเวลา'; ok = false; }
+    if (!pickupTime) { $('#timeErr').textContent = 'กรุณาเลือกช่วงเวลา'; ok = false; }
+    else if (pickupTime === '__custom__') {
+      const ct = (d.customTime || '').trim();
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(ct)) { setErr(f, 'customTime', 'กรุณาเลือกเวลาที่ต้องการ'); ok = false; }
+      else pickupTime = ct;
+    }
     if (!ok) {
       const first = $('.invalid', f) || $('.err.block:not(:empty)', f);
       first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -499,7 +505,7 @@ const FORMS = {
       await Store.saveAddress({ ...address, label: lab }, null);
     }
     const cleanAddr = { first: address.first, last: address.last, phone: address.phone, line: address.line, sub: address.sub, dist: address.dist, prov: address.prov, zip: address.zip };
-    const r = await Store.createOrder(cleanAddr, { date: d.date, time: d.time }, (d.note || '').trim());
+    const r = await Store.createOrder(cleanAddr, { date: d.date, time: pickupTime }, (d.note || '').trim());
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return route(); }
     go('#/payment/' + r.orderId);
@@ -551,6 +557,7 @@ async function handleSlip(file) {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.name === 'addrMode') { $('#savedBox').hidden = t.value !== 'saved'; $('#newBox').hidden = t.value !== 'new'; }
+  if (t.name === 'time') { const box = $('#customTimeBox'); if (box) box.hidden = t.value !== '__custom__'; }
   if (t.id === 'slipFile') handleSlip(t.files[0]);
   if (t.dataset.adminP) {
     const f = t.dataset.f;
