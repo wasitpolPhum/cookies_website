@@ -204,21 +204,20 @@ Pages.signup = () => Store.me() ? (go('#/profile'), '') : authShell('สมั�
   <form id="signupForm" novalidate>
     <div class="grid2">${field({ name: 'firstName', label: 'ชื่อ' })}${field({ name: 'lastName', label: 'นามสกุล' })}</div>
     ${field({ name: 'email', label: 'อีเมล', type: 'email', ph: 'name@example.com', attrs: 'inputmode="email" autocomplete="email"', hint: 'ระบบจะส่งรหัสยืนยันตัวตนไปยังอีเมลนี้' })}
-    ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', ph: '08X-XXX-XXXX', attrs: 'inputmode="tel" maxlength="12"', hint: 'ใช้สำหรับติดต่อจัดส่งและจำโปรไฟล์ของคุณ' })}
     ${field({ name: 'password', label: 'รหัสผ่าน', type: 'password', hint: 'อย่างน้อย 6 ตัวอักษร' })}
     ${field({ name: 'password2', label: 'ยืนยันรหัสผ่าน', type: 'password' })}
     <label class="check"><input type="checkbox" name="agree"> <span>ยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว</span></label><em class="err" data-for="agree"></em>
     <button class="btn btn-primary btn-block btn-lg">สมัครสมาชิก &amp; ส่งรหัสยืนยันทางอีเมล</button>
   </form>`, 'มีบัญชีอยู่แล้ว? <a href="#/login">เข้าสู่ระบบ</a>');
 
-Pages.login = () => Store.me() ? (go('#/home'), '') : authShell('เข้าสู่ระบบ', 'ยินดีต้อนรับกลับมา ดึงโปรไฟล์และที่อยู่เดิมของคุณขึ้นมาให้ทันที', `
+Pages.login = () => Store.me() ? (go('#/home'), '') : authShell('เข้าสู่ระบบ', 'เข้าสู่ระบบด้วยอีเมล เพื่อดึงโปรไฟล์และที่อยู่เดิมของคุณขึ้นมาทันที', `
   <form id="loginForm" novalidate>
-    ${field({ name: 'identifier', label: 'อีเมล หรือ เบอร์โทรศัพท์', type: 'text', ph: 'name@example.com หรือ 08X-XXX-XXXX', attrs: 'autocomplete="username"' })}
+    ${field({ name: 'email', label: 'อีเมล', type: 'email', ph: 'name@example.com', attrs: 'inputmode="email" autocomplete="email"' })}
     ${field({ name: 'password', label: 'รหัสผ่าน', type: 'password' })}
     <div class="right"><a href="#" data-act="forgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn btn-primary btn-block btn-lg">เข้าสู่ระบบ</button>
   </form>
-  <p class="demo-note">บัญชีแอดมินสาธิต: <b>${ADMIN_DEMO.phone}</b> / <b>${ADMIN_DEMO.password}</b></p>`, 'ยังไม่มีบัญชี? <a href="#/signup">สมัครสมาชิก</a>');
+  <p class="demo-note">บัญชีแอดมินสาธิต: <b>${ADMIN_DEMO.email}</b> / <b>${ADMIN_DEMO.password}</b></p>`, 'ยังไม่มีบัญชี? <a href="#/signup">สมัครสมาชิก</a>');
 
 function openEmailVerifyModal(email) {
   let cooldown = 60;
@@ -481,7 +480,7 @@ Pages.profile = () => {
       <form id="profileForm" novalidate>
         <div class="grid2">${field({ name: 'firstName', label: 'ชื่อ', value: u.firstName })}${field({ name: 'lastName', label: 'นามสกุล', value: u.lastName })}</div>
         ${u.email ? field({ name: 'email', label: 'อีเมล', type: 'email', value: u.email, req: false, attrs: 'readonly', hint: 'อีเมลที่ยืนยันตัวตนแล้ว' }) : ''}
-        ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', value: u.phone, req: !!u.email, attrs: u.email ? 'inputmode="tel" maxlength="12"' : 'readonly', hint: u.email ? 'ใช้สำหรับติดต่อจัดส่ง' : 'ใช้เป็นชื่อผู้ใช้สำหรับเข้าสู่ระบบ' })}
+        ${field({ name: 'phone', label: 'เบอร์โทรศัพท์', type: 'tel', value: u.phone, req: false, attrs: 'inputmode="tel" maxlength="12"', hint: 'ใช้สำหรับติดต่อจัดส่ง (ไม่บังคับ)' })}
         <button class="btn btn-primary">บันทึกโปรไฟล์</button>
       </form>
       <hr><div class="row-gap"><a class="btn btn-soft" href="#/orders">${ICON.box} ประวัติการสั่งซื้อ</a><button class="btn btn-ghost" data-act="logout">ออกจากระบบ</button></div>

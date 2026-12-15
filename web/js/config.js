@@ -21,4 +21,4 @@ const SHOP = {
 };
 
 /* บัญชีแอดมินเริ่มต้นบน Supabase */
-const ADMIN_DEMO = { phone: '0899999999', password: 'admin1234' };
+const ADMIN_DEMO = { email: 'admin@cookiehouse.shop', password: 'admin1234' };

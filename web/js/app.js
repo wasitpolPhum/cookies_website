@@ -374,11 +374,10 @@ document.addEventListener('keydown', e => {
 const FORMS = {
   async signupForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
-    d.phone = Store.cleanPhone(d.phone); d.firstName = d.firstName.trim(); d.lastName = d.lastName.trim(); d.email = (d.email || '').trim().toLowerCase();
+    d.firstName = d.firstName.trim(); d.lastName = d.lastName.trim(); d.email = (d.email || '').trim().toLowerCase();
     if (!d.firstName) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
     if (!d.lastName) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
     if (!Store.validEmail(d.email)) { setErr(f, 'email', 'กรุณากรอกอีเมลให้ถูกต้อง (เช่น name@example.com)'); ok = false; }
-    if (!Store.validPhone(d.phone)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 0812345678)'); ok = false; }
     if ((d.password || '').length < 6) { setErr(f, 'password', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); ok = false; }
     if (d.password !== d.password2) { setErr(f, 'password2', 'รหัสผ่านไม่ตรงกัน'); ok = false; }
     if (!d.agree) { $('[data-for=agree]', f).textContent = 'กรุณายอมรับเงื่อนไข'; ok = false; } else $('[data-for=agree]', f).textContent = '';
@@ -400,11 +399,12 @@ const FORMS = {
   },
   async loginForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
-    if (!(d.identifier || '').trim()) { setErr(f, 'identifier', 'กรุณากรอกอีเมลหรือเบอร์โทรศัพท์'); ok = false; }
+    const email = (d.email || '').trim().toLowerCase();
+    if (!Store.validEmail(email)) { setErr(f, 'email', 'กรุณากรอกอีเมลให้ถูกต้อง'); ok = false; }
     if (!d.password) { setErr(f, 'password', 'กรุณากรอกรหัสผ่าน'); ok = false; }
     if (!ok) return firstErr(f);
     setBusy(f, true);
-    const r = await Store.login(d.identifier, d.password);
+    const r = await Store.login(email, d.password);
     setBusy(f, false);
     if (r.unconfirmed) {
       toast(r.error, 'err');
@@ -436,13 +436,13 @@ const FORMS = {
   },
   async profileForm(f) {
     clearErrs(f); const d = fd(f); let ok = true;
-    const u = Store.me();
+    const cleanP = Store.cleanPhone(d.phone);
     if (!d.firstName.trim()) { setErr(f, 'firstName', 'กรุณากรอกชื่อ'); ok = false; }
     if (!d.lastName.trim()) { setErr(f, 'lastName', 'กรุณากรอกนามสกุล'); ok = false; }
-    if (u?.email && !Store.validPhone(d.phone)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง'); ok = false; }
+    if (cleanP && !Store.validPhone(cleanP)) { setErr(f, 'phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง'); ok = false; }
     if (!ok) return firstErr(f);
     setBusy(f, true);
-    const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim(), phone: u?.email ? d.phone : undefined });
+    const r = await Store.updateProfile({ firstName: d.firstName.trim(), lastName: d.lastName.trim(), phone: cleanP });
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
     renderHeader(); toast('บันทึกโปรไฟล์แล้ว');

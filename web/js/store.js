@@ -181,21 +181,19 @@ const Store = {
     await Store.startPresence();
     return State.user;
   },
-  async register({ firstName, lastName, phone, email, password }) {
-    const cleanPhone = Store.cleanPhone(phone);
+  async register({ firstName, lastName, email, password }) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const { data, error } = await sb.auth.signUp({
       email: cleanEmail,
       password,
       options: {
-        data: { first_name: firstName, last_name: lastName, phone: cleanPhone },
+        data: { first_name: firstName, last_name: lastName },
         emailRedirectTo: location.origin + '/'
       }
     });
     if (error) {
       const m = error.message || '';
       if (/already|exists|registered/i.test(m)) return { error: 'อีเมลนี้สมัครสมาชิกแล้ว กรุณาเข้าสู่ระบบ', field: 'email' };
-      if (/Database error saving new user/i.test(m)) return { error: 'เบอร์โทรศัพท์นี้ถูกใช้สมัครสมาชิกแล้ว', field: 'phone' };
       if (/rate limit|security purposes/i.test(m)) return { error: 'ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' };
       if (/invalid.*email/i.test(m)) return { error: 'รูปแบบอีเมลไม่ถูกต้อง', field: 'email' };
       return { error: 'สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่' };
@@ -234,15 +232,14 @@ const Store = {
     }
     return { ok: true };
   },
-  async login(identifier, password) {
-    const raw = String(identifier || '').trim();
-    const email = raw.includes('@') ? raw.toLowerCase() : Store.phoneEmail(raw);
-    const { error } = await sb.auth.signInWithPassword({ email, password });
+  async login(email, password) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const { error } = await sb.auth.signInWithPassword({ email: cleanEmail, password });
     if (error) {
       if (/not confirmed/i.test(error.message || '')) {
-        return { unconfirmed: true, email, error: 'อีเมลนี้ยังไม่ได้ยืนยันตัวตน กรุณากรอกรหัสยืนยันจากอีเมล' };
+        return { unconfirmed: true, email: cleanEmail, error: 'อีเมลนี้ยังไม่ได้ยืนยันตัวตน กรุณากรอกรหัสยืนยันจากอีเมล' };
       }
-      return { error: 'อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง' };
+      return { error: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' };
     }
     const user = await Store.refreshMe(true);
     return { user };
@@ -267,11 +264,11 @@ const Store = {
   async updateProfile({ firstName, lastName, phone }) {
     if (!State.user) return { error: 'กรุณาเข้าสู่ระบบ' };
     const patch = { first_name: firstName, last_name: lastName };
-    if (phone && State.user.email) patch.phone = Store.cleanPhone(phone);
+    if (phone !== undefined) patch.phone = Store.cleanPhone(phone) || null;
     const { error } = await sb.from('profiles').update(patch).eq('id', State.user.id);
     if (error) return { error: error.code === '23505' ? 'เบอร์โทรศัพท์นี้ถูกใช้งานแล้ว' : 'บันทึกโปรไฟล์ไม่สำเร็จ' };
     State.user.firstName = firstName; State.user.lastName = lastName;
-    if (patch.phone) State.user.phone = patch.phone;
+    if (phone !== undefined) State.user.phone = patch.phone || '';
     Store.trackPage();
     return { ok: true };
   },
