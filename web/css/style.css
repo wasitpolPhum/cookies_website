@@ -9,6 +9,26 @@
   src:url('../fonts/SOV_PraePan/SOV_PraePan-bold.ttf') format('truetype');
   font-weight:700;font-style:normal;font-display:swap;
 }
+@font-face{
+  font-family:'FC Motorway';
+  src:url('../fonts/FC-Motorway/FC-Motorway-Regular.ttf') format('truetype');
+  font-weight:300 500;font-style:normal;font-display:swap;size-adjust:130%;
+}
+@font-face{
+  font-family:'FC Motorway';
+  src:url('../fonts/FC-Motorway/FC-Motorway-Italic.ttf') format('truetype');
+  font-weight:300 500;font-style:italic;font-display:swap;size-adjust:130%;
+}
+@font-face{
+  font-family:'FC Motorway';
+  src:url('../fonts/FC-Motorway/FC-Motorway-Bold.ttf') format('truetype');
+  font-weight:600 700;font-style:normal;font-display:swap;size-adjust:130%;
+}
+@font-face{
+  font-family:'FC Motorway';
+  src:url('../fonts/FC-Motorway/FC-Motorway-BoldItalic.ttf') format('truetype');
+  font-weight:600 700;font-style:italic;font-display:swap;size-adjust:130%;
+}
 :root{
   --bg:#FFF6E6; --primary:#5B3A29; --accent:#C98B4A; --soft:#F4CFC4; --text:#3B2417;
   --on-primary:#fff; --on-accent:#fff;
@@ -21,8 +41,8 @@
   --shadow:0 16px 38px -16px color-mix(in srgb, var(--primary) 34%, transparent);
   --shadow-lg:0 26px 56px -20px color-mix(in srgb, var(--primary) 42%, transparent);
   --logo:'SOV_PraePan','Cormorant Garamond',Georgia,serif;
-  --serif:'Cormorant Garamond','Anuphan',Georgia,serif;
-  --sans:'Anuphan',system-ui,sans-serif;
+  --serif:'FC Motorway','Cormorant Garamond',Georgia,serif;
+  --sans:'FC Motorway',system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.34,1.56,.64,1);
 }
