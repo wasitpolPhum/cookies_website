@@ -83,7 +83,7 @@ function goShowcase(targetIdx, forcedDir) {
   const newSlot = document.createElement('div');
   newSlot.className = 'sc-title-slot ' + (dir > 0 ? 'in-next' : 'in-prev');
   newSlot.dataset.scTitle = '';
-  newSlot.innerHTML = slide.lines.map(l => `<span>${l}</span>`).join('');
+  newSlot.textContent = slide.lines.join(' ');
   if (oldSlot) {
     oldSlot.removeAttribute('data-sc-title');
     oldSlot.classList.add(dir > 0 ? 'out-next' : 'out-prev');

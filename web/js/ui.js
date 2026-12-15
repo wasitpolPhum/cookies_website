@@ -157,22 +157,31 @@ function renderHeader() {
   $('#siteHeader').innerHTML = `
   <div class="topbar"><div class="wrap topbar-in">
     <a class="top-phone" href="tel:${SHOP.phoneTel}" aria-label="โทรหาร้าน">${ICON.phone}<span>${SHOP.phoneDisplay}</span></a>
+    <div class="top-ship">${ICON.truck}<span><b>FREE SHIPPING</b> · จัดส่งฟรีทุกออเดอร์ ไม่มีขั้นต่ำ</span></div>
     <nav class="top-links">
-      <a href="#/contact">ติดต่อร้าน</a>
-      ${u ? `<a href="#/profile">${ICON.user}<span>${esc(u.firstName)}</span></a>` : `<a href="#/login">เข้าสู่ระบบ</a>`}
+      ${u ? `<a href="#/profile">${ICON.user}<span>${esc(u.firstName)}</span></a>` : `<a href="#/login">${ICON.user}<span>เข้าสู่ระบบ</span></a>`}
       <a href="#/cart" class="cart-link">${ICON.cart}<span class="hide-xs">ตะกร้า</span><b class="badge" id="cartBadge">${n}</b></a>
     </nav>
   </div></div>
   <div class="mainbar"><div class="wrap mainbar-in">
     <a class="brand" href="#/home">${Theme.logoHTML()}<span class="brand-text"><strong>${SHOP.name}</strong><small>${SHOP.tagline}</small></span></a>
-    <nav class="main-nav" id="mainNav">
-      ${link('home', 'หน้าแรก')}${link('products', 'สินค้าทั้งหมด')}${link('contact', 'ติดต่อร้าน')}
-      ${u ? link('orders', 'คำสั่งซื้อของฉัน') : ''}${u && u.role === 'admin' ? link('admin', 'หลังบ้าน') : ''}
-      ${u ? '' : `<a href="#/signup" class="nav-cta">สมัครสมาชิก</a>`}
+    <nav class="main-nav" id="mainNav" aria-label="เมนูหลัก">
+      <div class="nav-pill">
+        ${link('home', 'หน้าแรก')}
+        ${link('products', 'สินค้าทั้งหมด')}
+        ${link('cart', 'ตะกร้าสินค้า')}
+        ${link('orders', 'คำสั่งซื้อ')}
+        ${link('contact', 'ติดต่อร้าน')}
+        ${u && u.role === 'admin' ? link('admin', 'หลังบ้าน') : ''}
+      </div>
+      ${u ? `<a href="#/products" class="nav-cta mobile-only">เลือกซื้อคุกกี้</a>` : `<a href="#/signup" class="nav-cta mobile-only">สมัครสมาชิก</a>`}
     </nav>
-    <button class="burger" data-act="nav-toggle" aria-label="เมนู"><span></span><span></span><span></span></button>
+    <div class="nav-actions">
+      ${u ? `<a href="#/products" class="btn btn-primary btn-sm">เลือกซื้อคุกกี้</a>` : `<a href="#/signup" class="btn btn-primary btn-sm">สมัครสมาชิก</a>`}
+      <button class="burger" data-act="nav-toggle" aria-label="เมนู"><span></span><span></span><span></span></button>
+    </div>
   </div></div>`;
-  $('#shipStrip').innerHTML = `<div class="wrap ship-in">${ICON.truck} <span><b>FREE SHIPPING</b> – จัดส่งฟรีทุกออเดอร์ ไม่มีขั้นต่ำ</span></div>`;
+  const strip = $('#shipStrip'); if (strip) strip.innerHTML = '';
   const b = $('#cartBadge'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
 

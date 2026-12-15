@@ -13,67 +13,81 @@ Pages.home = () => {
   const slideCards = HERO_SLIDES.map((s, i) => {
     const prod = Store.product(s.pid) || { price: 25, stock: 10, cat: 'single' };
     return `<article class="sc-card ${i === 0 ? 'is-active' : ''}" data-sc-card="${i}">
-      <span class="sc-tag">${s.tag}</span>
-      <h3>${s.cardTitle}</h3>
+      <div class="sc-card-top">
+        <div>
+          <span class="sc-tag">${s.tag}</span>
+          <h3>${s.cardTitle}</h3>
+        </div>
+        <button class="btn btn-primary btn-sm sc-buy-btn" data-act="sc-buy" data-id="${s.pid}" ${prod.stock <= 0 ? 'disabled' : ''}>${ICON.cart} ${price(prod.price)}</button>
+      </div>
       <p>${s.cardDesc}</p>
       <div class="sc-ings">${s.ingredients.map(g => `<div class="sc-ing">
         <i class="sc-ing-dot" style="background:${g.color}"></i>
-        <span>${g.name}</span>
-        ${starsHTML(g.score)}
+        <div><span>${g.name}</span>${starsHTML(g.score)}</div>
       </div>`).join('')}</div>
-      <div class="sc-card-foot">
-        <button class="sc-buy" data-act="sc-buy" data-id="${s.pid}" ${prod.stock <= 0 ? 'disabled' : ''}>${ICON.cart} สั่งซื้อเลย · ${price(prod.price)}</button>
-        <a class="sc-more" href="#/products">ดูทั้งหมด →</a>
-      </div>
     </article>`;
   }).join('');
 
   return `
-  <section class="showcase" id="heroShowcase" style="--sc-glow:${s0.glow}">
-    <div class="sc-bgs" aria-hidden="true">
-      ${HERO_SLIDES.map((s, i) => `<div class="sc-bg ${i === 0 ? 'is-active' : ''}" data-sc-bg="${i}" style="background:${s.bg}"></div>`).join('')}
-      <div class="sc-vignette"></div>
+  <section class="hero" id="heroShowcase" style="--sc-glow:${s0.glow}">
+    <div class="hero-ambient" aria-hidden="true">
+      ${HERO_SLIDES.map((s, i) => `<div class="hero-aura ${i === 0 ? 'is-active' : ''}" data-sc-bg="${i}" style="--aura:${s.glow}"></div>`).join('')}
     </div>
 
-    <div class="wrap sc-grid">
-      <div class="sc-left">
-        <span class="sc-eyebrow">HOMEMADE ARTISAN COOKIES · FREE SHIPPING</span>
-        <div class="sc-title-mask" id="scTitleMask">
-          <div class="sc-title-slot is-active" data-sc-title>
-            ${s0.lines.map(l => `<span>${l}</span>`).join('')}
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <span class="eyebrow"><i class="ey-line"></i>Homemade Artisan Bakery</span>
+        <h1>ความสุขชิ้นเล็ก ๆ<em>ที่อบสดใหม่ทุกวัน</em></h1>
+        <p>คุกกี้โฮมเมด หอมเนย กรอบนอกนุ่มใน คัดสรรวัตถุดิบคุณภาพเพื่อทุกช่วงเวลาพิเศษ</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#/products">เลือกซื้อคุกกี้ของเรา</a>
+          <a class="btn btn-ghost btn-lg" href="#/products?cat=large">ชุดกล่องของขวัญ</a>
+        </div>
+        <div class="hero-badges">
+          <span>${ICON.truck} FREE SHIPPING</span>
+          <span>${ICON.flame} อบสดใหม่ทุกวัน</span>
+          <span>${ICON.gift} แพ็กของขวัญได้</span>
+        </div>
+      </div>
+
+      <div class="hero-showcase-col">
+        <div class="sc-stage" id="scStage">
+          <div class="hero-arch" aria-hidden="true"></div>
+          <svg class="hero-ring" viewBox="0 0 400 400" aria-hidden="true">
+            <defs><path id="ringPath" d="M200,200 m-174,0 a174,174 0 1,1 348,0 a174,174 0 1,1 -348,0"/></defs>
+            <circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity=".3"/>
+            <text font-size="11.5" letter-spacing="5" fill="currentColor" opacity=".46"><textPath href="#ringPath">BAKED FRESH DAILY • HOMEMADE WITH LOVE • THE COOKIE HOUSE • PREMIUM INGREDIENTS • </textPath></text>
+          </svg>
+          <div class="sc-medallion">
+            <div class="sc-halo" aria-hidden="true"></div>
+            <div class="sc-vortex" id="scVortex" aria-hidden="true"><span></span><span></span><span></span></div>
+            ${HERO_SLIDES.map((s, i) => `<div class="sc-dish ${i === 0 ? 'is-active' : ''}" data-sc-dish="${i}" style="--base-s:${s.scale}">
+              <img src="${s.img}" alt="${s.cardTitle}" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ''}>
+            </div>`).join('')}
           </div>
+          <div class="ship-seal"><b>FREE</b><span>SHIPPING</span><small>ส่งฟรีทุกออเดอร์</small></div>
         </div>
-        <div class="sc-sub-mask">
-          <p class="sc-sub is-active" id="scSub">${s0.sub}</p>
-        </div>
-        <div class="sc-controls">
-          <button type="button" class="sc-nav" data-act="sc-prev" aria-label="รสชาติก่อนหน้า">←</button>
-          <button type="button" class="sc-nav" data-act="sc-next" aria-label="รสชาติถัดไป">→</button>
+
+        <div class="sc-panel">
+          <div class="sc-panel-head">
+            <div class="sc-title-mask" id="scTitleMask">
+              <div class="sc-title-slot is-active" data-sc-title>${s0.lines.join(' ')}</div>
+            </div>
+            <div class="sc-controls">
+              <span class="sc-counter" id="scCounter">01 / 0${HERO_SLIDES.length}</span>
+              <button type="button" class="sc-nav" data-act="sc-prev" aria-label="รสชาติก่อนหน้า">←</button>
+              <button type="button" class="sc-nav" data-act="sc-next" aria-label="รสชาติถัดไป">→</button>
+            </div>
+          </div>
+          <div class="sc-deck">
+            <div class="sc-track" id="scTrack">${slideCards}</div>
+          </div>
           <div class="sc-dots" role="tablist" aria-label="เลือกรสชาติ">
             ${HERO_SLIDES.map((s, i) => `<button type="button" class="sc-dot ${i === 0 ? 'is-active' : ''}" data-act="sc-go" data-i="${i}" aria-label="${s.cardTitle}"><i></i></button>`).join('')}
           </div>
-          <span class="sc-counter" id="scCounter">01 / 0${HERO_SLIDES.length}</span>
-        </div>
-      </div>
-
-      <div class="sc-stage" id="scStage">
-        <div class="sc-halo" aria-hidden="true"></div>
-        <div class="sc-vortex" id="scVortex" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        ${HERO_SLIDES.map((s, i) => `<div class="sc-dish ${i === 0 ? 'is-active' : ''}" data-sc-dish="${i}" style="--base-s:${s.scale}">
-          <img src="${s.img}" alt="${s.cardTitle}" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ''}>
-        </div>`).join('')}
-      </div>
-
-      <div class="sc-right">
-        <div class="sc-deck">
-          <div class="sc-track" id="scTrack">${slideCards}</div>
         </div>
       </div>
     </div>
-
-    <div class="wave-sep sc-wave" aria-hidden="true"><svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path d="M0,26 C280,58 560,0 840,28 C1100,52 1300,12 1440,28 L1440,54 L0,54 Z"/></svg></div>
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-in">${Array(6).fill('<span>BAKED FRESH</span><i>·</i><span>MADE WITH LOVE</span><i>·</i><span>QUALITY INGREDIENTS</span><i>·</i><span>FREE SHIPPING</span><i>·</i>').join('')}</div></div>
