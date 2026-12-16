@@ -691,10 +691,13 @@ const _loaderAt = Date.now();
 function hidePageLoader() {
   const el = $('#pageLoader');
   if (!el || el.classList.contains('is-done')) return;
-  const wait = Math.max(0, 420 - (Date.now() - _loaderAt));
+  const wait = Math.max(0, 880 - (Date.now() - _loaderAt));
   setTimeout(() => {
-    el.classList.add('is-done');
-    setTimeout(() => el.remove(), 460);
+    el.classList.add('is-ready');
+    setTimeout(() => {
+      el.classList.add('is-done');
+      setTimeout(() => el.remove(), 620);
+    }, 240);
   }, wait);
 }
 setTimeout(hidePageLoader, 6000);

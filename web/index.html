@@ -14,10 +14,28 @@
 </head>
 <body>
   <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
+    <div class="loader-ambient" aria-hidden="true">
+      <i class="lo-orb o1"></i><i class="lo-orb o2"></i><i class="lo-orb o3"></i>
+      <div class="lo-crumbs"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
     <div class="loader-box">
-      <img class="loader-art" src="img/loading-cookie.png" alt="กำลังโหลด">
+      <div class="loader-stage">
+        <div class="lo-aura" aria-hidden="true"></div>
+        <svg class="lo-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <defs><path id="loRingPath" d="M130,130 m-106,0 a106,106 0 1,1 212,0 a106,106 0 1,1 -212,0"/></defs>
+          <circle cx="130" cy="130" r="118" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 8" opacity=".32"/>
+          <text font-size="9.5" letter-spacing="4.2" fill="currentColor" opacity=".5"><textPath href="#loRingPath">BAKE ALL NIGHT • FRESHLY BAKED • HOMEMADE WITH LOVE • </textPath></text>
+        </svg>
+        <div class="lo-streaks" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img class="loader-art" src="img/loading-cookie.png" alt="กำลังโหลด">
+        <div class="lo-shadow" aria-hidden="true"></div>
+      </div>
+
+      <div class="loader-brand">Bake All Night</div>
       <p class="loader-text">กำลังโหลด<span class="ld1">.</span><span class="ld2">.</span><span class="ld3">.</span></p>
-      <small class="loader-brand">www.BakeAllNight.com</small>
+      <small class="loader-sub">กำลังเตรียมคุกกี้อบสดใหม่ให้คุณ</small>
+      <div class="loader-bar" aria-hidden="true"><i class="loader-fill"></i></div>
+      <small class="loader-url">www.BakeAllNight.com</small>
     </div>
   </div>
 
