@@ -5,6 +5,7 @@ let slipBlob = null;
 let lastHash = null;
 let routeSeq = 0;
 let vtOrigin = { hash: '#/products', pid: null, scrollY: 0 };
+let pdOverlayState = { open: false, pid: null, list: [] };
 
 function parseHash(h) {
   const raw = String(h || '').replace(/^#\/?/, '');
@@ -25,9 +26,9 @@ function tagCardVT(card) {
   if (title) title.style.viewTransitionName = 'product-title';
   if (pr) pr.style.viewTransitionName = 'product-price';
 }
-function tagDetailVT() {
+function tagDetailVT(scope = document) {
   clearVTNames();
-  const hero = $('.pd-hero');
+  const hero = $('.pd-ov-hero, .pd-hero', scope);
   if (!hero) return;
   const img = $('.pd-art', hero);
   const title = $('.pd-title', hero);
@@ -35,6 +36,16 @@ function tagDetailVT() {
   if (img) img.style.viewTransitionName = 'product-img';
   if (title) title.style.viewTransitionName = 'product-title';
   if (pr) pr.style.viewTransitionName = 'product-price';
+}
+function lockScrollStable(lock) {
+  if (lock) {
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
+    document.body.classList.add('no-scroll');
+  } else {
+    document.body.classList.remove('no-scroll');
+    document.body.style.paddingRight = '';
+  }
 }
 function runViewTransition(domUpdate, afterDone) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,14 +67,89 @@ async function hydrateProductReviews(id) {
   const p = Store.product(id);
   if (!p) return;
   await Store.loadReviews(id);
+  const activeHero = $('.pd-ov-hero') || $('.pd-hero');
   const box = $('#pdReviewsBox');
-  if (box && $('.pd-hero')?.dataset.pid === id) {
+  if (box && activeHero?.dataset.pid === id) {
     box.innerHTML = renderProductReviewsHTML(p);
     const revs = Store.reviews(id);
     const avg = revs.length ? (revs.reduce((n, r) => n + r.rating, 0) / revs.length).toFixed(1) : null;
     const rt = $('#pdRating');
     if (rt && avg) rt.innerHTML = `${ICON.star} ${avg} (${revs.length} รีวิว)`;
   }
+}
+function visibleProductList() {
+  const ids = $$('#app .grid-products .product[data-pid]').map(el => el.dataset.pid);
+  const seen = new Set();
+  const list = ids.filter(id => !seen.has(id) && seen.add(id)).map(id => Store.product(id)).filter(Boolean);
+  return list.length ? list : Store.products().filter(p => p.active);
+}
+function openProductOverlay(id, triggerEl) {
+  const p = Store.product(id);
+  if (!p) return;
+  const ov = $('#productOverlay');
+  if (!ov) return openProductPage(id, triggerEl);
+
+  const list = visibleProductList();
+  const idx = Math.max(0, list.findIndex(x => x.id === id));
+  const useList = list.some(x => x.id === id) ? list : [p, ...list];
+  const useIdx = useList.findIndex(x => x.id === id);
+
+  const srcCard = triggerEl?.closest('.product') || $(`#app .product[data-pid="${id}"]`);
+  tagCardVT(srcCard);
+
+  pdOverlayState = { open: true, pid: id, list: useList };
+
+  runViewTransition(() => {
+    lockScrollStable(true);
+    ov.hidden = false;
+    ov.innerHTML = renderProductOverlayHTML(p, useList, useIdx);
+    tagDetailVT(ov);
+  }, () => {
+    const activePill = $('.pd-strip-item.on', ov);
+    activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    hydrateProductReviews(id);
+  });
+}
+function swapProductOverlay(targetId, dir = 1) {
+  const ov = $('#productOverlay');
+  if (!ov || !pdOverlayState.open) return;
+  const list = pdOverlayState.list;
+  const idx = list.findIndex(x => x.id === targetId);
+  if (idx < 0) return;
+  const p = list[idx];
+  pdOverlayState.pid = p.id;
+  ov.innerHTML = renderProductOverlayHTML(p, list, idx);
+  const hero = $('.pd-ov-hero', ov);
+  if (hero) hero.classList.add(dir >= 0 ? 'swap-next' : 'swap-prev');
+  const activePill = $('.pd-strip-item.on', ov);
+  activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  hydrateProductReviews(p.id);
+}
+function closeProductOverlay(instant = false) {
+  const ov = $('#productOverlay');
+  if (!ov || !pdOverlayState.open) return;
+  const pid = pdOverlayState.pid;
+  pdOverlayState.open = false;
+
+  if (instant) {
+    ov.hidden = true;
+    ov.innerHTML = '';
+    lockScrollStable(false);
+    clearVTNames();
+    return;
+  }
+
+  tagDetailVT(ov);
+  runViewTransition(() => {
+    ov.hidden = true;
+    ov.innerHTML = '';
+    lockScrollStable(false);
+    const card = $(`#app .product[data-pid="${pid}"]`);
+    if (card) {
+      const r = card.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) tagCardVT(card);
+    }
+  });
 }
 function openProductPage(id, triggerEl) {
   const p = Store.product(id);
@@ -78,6 +164,7 @@ function openProductPage(id, triggerEl) {
   tagCardVT(srcCard);
 
   closeModal();
+  closeProductOverlay(true);
   stopShowcase();
   Store.unsubscribeOrder();
   history.pushState(null, '', '#/product/' + id);
@@ -101,6 +188,7 @@ function backFromProduct(pid, useHistoryHash = null) {
   tagDetailVT();
 
   closeModal();
+  closeProductOverlay(true);
   stopShowcase();
   Store.unsubscribeOrder();
   if (!useHistoryHash) {
@@ -158,6 +246,7 @@ async function route() {
     setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 50);
   }
   closeModal();
+  closeProductOverlay(true);
   stopShowcase();
   Store.unsubscribeOrder();
 
@@ -483,10 +572,23 @@ const A = {
   },
   'buy-now': el => {
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i?.value) || 1);
-    if (Store.addToCart(el.dataset.id, qty)) go('#/checkout');
+    if (Store.addToCart(el.dataset.id, qty)) { closeProductOverlay(true); go('#/checkout'); }
   },
-  'p-detail': el => openProductPage(el.dataset.id, el),
+  'p-detail': el => openProductOverlay(el.dataset.id, el),
   'p-back': el => backFromProduct(el.dataset.id),
+  'pd-close': () => closeProductOverlay(),
+  'pd-close-bg': (el, e) => { if (e.target === el) closeProductOverlay(); },
+  'pd-prev': () => {
+    const list = pdOverlayState.list; if (list.length < 2) return;
+    const i = list.findIndex(x => x.id === pdOverlayState.pid);
+    swapProductOverlay(list[(i - 1 + list.length) % list.length].id, -1);
+  },
+  'pd-next': () => {
+    const list = pdOverlayState.list; if (list.length < 2) return;
+    const i = list.findIndex(x => x.id === pdOverlayState.pid);
+    swapProductOverlay(list[(i + 1) % list.length].id, 1);
+  },
+  'pd-jump': el => swapProductOverlay(el.dataset.id, +(el.dataset.dir || 1)),
   'cart-inc': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
   'cart-dec': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty - 1); route(); },
   'cart-rm': el => { Store.setQty(el.dataset.id, 0); route(); },
@@ -553,12 +655,24 @@ document.addEventListener('click', e => {
   fn(el, e);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
-  if ($('#heroShowcase') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
-    if (e.key === 'ArrowRight') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx + 1, 1); }
-    if (e.key === 'ArrowLeft') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx - 1, -1); }
+  if (e.key === 'Escape') {
+    if (pdOverlayState.open) { closeProductOverlay(); return; }
+    closeModal();
+  }
+  if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+    if (pdOverlayState.open) {
+      if (e.key === 'ArrowRight') Actions_pdNext();
+      if (e.key === 'ArrowLeft') Actions_pdPrev();
+      return;
+    }
+    if ($('#heroShowcase')) {
+      if (e.key === 'ArrowRight') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx + 1, 1); }
+      if (e.key === 'ArrowLeft') { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx - 1, -1); }
+    }
   }
 });
+function Actions_pdNext() { A['pd-next'](); }
+function Actions_pdPrev() { A['pd-prev'](); }
 
 /* ---------- submit ---------- */
 const FORMS = {

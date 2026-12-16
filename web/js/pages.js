@@ -566,7 +566,74 @@ function openAddrModal(id) {
   openModal(`<h3>${id ? 'แก้ไข' : 'เพิ่ม'}ที่อยู่</h3><form id="addrForm" data-id="${id || ''}" novalidate>${addrFields('', a, true)}<button class="btn btn-primary btn-block">บันทึกที่อยู่</button></form>`);
 }
 
-/* ---------- รายละเอียดสินค้า (หน้าเต็มพร้อม View Transition) ---------- */
+/* ---------- รายละเอียดสินค้า (Overlay อยู่กับที่พร้อม View Transition + สลับดูเมนูถัดไปได้ทันที) ---------- */
+function renderProductOverlayHTML(p, list, idx) {
+  const out = p.stock <= 0;
+  const revs = Store.reviews(p.id);
+  const avg = revs.length ? (revs.reduce((n, r) => n + r.rating, 0) / revs.length).toFixed(1) : null;
+  const total = list.length;
+  const prevP = total > 1 ? list[(idx - 1 + total) % total] : null;
+  const nextP = total > 1 ? list[(idx + 1) % total] : null;
+
+  return `<div class="pd-ov-back" data-act="pd-close-bg">
+    <div class="pd-ov-card" role="dialog" aria-modal="true" aria-label="${esc(p.name)}" data-pid="${p.id}">
+      <div class="pd-ov-head">
+        <div class="row-gap">
+          <span class="pd-ov-count">${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+          ${prevP ? `<button type="button" class="btn btn-ghost btn-sm" data-act="pd-prev" title="${esc(prevP.name)}">← ก่อนหน้า</button>` : ''}
+          ${nextP ? `<button type="button" class="btn btn-soft btn-sm" data-act="pd-next" title="${esc(nextP.name)}">ถัดไป →</button>` : ''}
+        </div>
+        <button type="button" class="icon-btn" data-act="pd-close" aria-label="ปิด">${ICON.x}</button>
+      </div>
+
+      <div class="pd-ov-scroll">
+        <div class="pd-ov-hero" data-pid="${p.id}">
+          <div class="pd-art ${out ? 'is-out' : ''}">
+            ${p.best ? '<span class="tag tag-best">ขายดี</span>' : ''}
+            ${out ? '<span class="tag tag-out">สินค้าหมด</span>' : p.stock <= 10 ? `<span class="tag tag-low">เหลือ ${p.stock} ${CATS[p.cat].unit}</span>` : ''}
+            ${productArt(p)}
+          </div>
+
+          <div class="pd-info">
+            <span class="p-cat pd-stagger" style="--st:1">${CATS[p.cat].label}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
+            <h2 class="pd-title">${esc(p.name)}</h2>
+            <p class="p-flavor pd-stagger" style="--st:2">${esc(p.flavor)}</p>
+            <div class="rating pd-stagger" id="pdRating" style="--st:2">${avg ? `${ICON.star} ${avg} (${revs.length} รีวิว)` : '<span class="muted">อบสดใหม่ตามออเดอร์</span>'}</div>
+
+            <div class="p-price big pd-price">${price(p.price)}<small>/${CATS[p.cat].unit}</small></div>
+
+            <p class="pd-desc pd-stagger" style="--st:3">${esc(p.desc)}</p>
+
+            <div class="pd-meta pd-stagger" style="--st:4">
+              <div class="pd-meta-block"><h4>ส่วนผสมหลัก</h4><p class="muted">${esc(p.ingredients || 'เนยแท้ ช็อกโกแลตคุณภาพ แป้งสาลี')}</p></div>
+              <div class="pd-meta-block"><h4>สารก่อภูมิแพ้</h4><div class="allergen-list">${(p.allergens || []).map(a => `<span>${ALLERGENS[a]}</span>`).join('')}</div></div>
+            </div>
+
+            <div class="pd-buy pd-stagger" style="--st:5">
+              <div class="qty" data-qty><button type="button" data-act="q-dec" aria-label="ลด">−</button><input value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" data-act="q-inc" aria-label="เพิ่ม">+</button></div>
+              <button class="btn btn-primary" data-act="add" data-id="${p.id}" ${out ? 'disabled' : ''}>${ICON.cart} เพิ่มลงตะกร้า</button>
+              <button class="btn btn-soft" data-act="buy-now" data-id="${p.id}" ${out ? 'disabled' : ''}>สั่งซื้อเลย</button>
+            </div>
+            <small class="muted pd-stagger" style="--st:5">${out ? 'สินค้าหมดชั่วคราว' : `พร้อมจำหน่าย · คงเหลือ ${p.stock} ${CATS[p.cat].unit}`}</small>
+          </div>
+        </div>
+
+        <div class="pd-ov-reviews" id="pdReviewsBox">
+          ${renderProductReviewsHTML(p)}
+        </div>
+      </div>
+
+      ${total > 1 ? `<div class="pd-strip" role="tablist" aria-label="สลับดูสินค้าอื่น">
+        ${list.map((item, i) => `<button type="button" class="pd-strip-item ${item.id === p.id ? 'on' : ''}" data-act="pd-jump" data-id="${item.id}" data-dir="${i >= idx ? 1 : -1}">
+          <span>${esc(item.name)}</span>
+          <small>${price(item.price)}</small>
+        </button>`).join('')}
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------- รายละเอียดสินค้า (หน้าเต็มสำหรับลิงก์ตรง #/product/:id) ---------- */
 function renderProductReviewsHTML(p) {
   const revs = Store.reviews(p.id);
   const u = Store.me();

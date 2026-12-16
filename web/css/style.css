@@ -996,33 +996,73 @@ textarea{resize:vertical}
 .pd-related h3{font-family:var(--serif);font-size:1.6rem;color:var(--primary)}
 .pd-reviews{margin-top:24px;border-top:1px solid var(--line);padding-top:16px} .rv{padding:10px 0;border-bottom:1px dashed var(--line)} .rv p{font-size:.92rem;color:var(--muted);margin-top:4px}
 
-/* ---- Shared-Element View Transition (Product Card <-> Product Detail) ---- */
-.pd-stagger{animation:pdStaggerIn .52s var(--ease) both;animation-delay:calc(var(--st,1) * 55ms)}
-@keyframes pdStaggerIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* ---- In-Place Product Showcase Overlay (zero page scroll) ---- */
+.pd-overlay{position:fixed;inset:0;z-index:85}
+.pd-overlay[hidden]{display:none}
+.pd-ov-back{
+  position:fixed;inset:0;display:grid;place-items:center;padding:18px;
+  background:rgba(36,18,8,.46);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.pd-ov-card{
+  width:min(940px,100%);max-height:min(88vh,780px);
+  background:var(--bg);border:1px solid var(--line);border-radius:30px;
+  box-shadow:0 36px 90px -22px rgba(24,10,4,.58);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.pd-ov-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 20px;background:rgba(255,255,255,.78);border-bottom:1px solid var(--line);
+}
+.pd-ov-count{font-family:var(--logo);font-size:.9rem;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-right:4px}
+.pd-ov-scroll{flex:1;overflow-y:auto;padding:22px 26px;overscroll-behavior:contain}
+.pd-ov-hero{display:grid;grid-template-columns:minmax(240px,.92fr) 1.15fr;gap:30px;align-items:center}
+.pd-ov-hero.swap-next{animation:ovSwapNext .32s var(--ease) both}
+.pd-ov-hero.swap-prev{animation:ovSwapPrev .32s var(--ease) both}
+@keyframes ovSwapNext{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes ovSwapPrev{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.pd-ov-reviews{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+.pd-strip{
+  display:flex;gap:8px;overflow-x:auto;padding:11px 18px;
+  background:rgba(255,255,255,.86);border-top:1px solid var(--line);
+  scrollbar-width:thin;
+}
+.pd-strip-item{
+  flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;
+  background:var(--bg);border:1.5px solid var(--line);font-size:.82rem;color:var(--primary);
+  transition:all .2s var(--ease);white-space:nowrap;
+}
+.pd-strip-item small{color:var(--muted);font-weight:600}
+.pd-strip-item:hover{background:var(--soft);border-color:var(--accent)}
+.pd-strip-item.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pd-strip-item.on small{color:var(--soft)}
+
+/* ---- Shared-Element View Transition (Product Card <-> In-Place Overlay) ---- */
+.pd-stagger{animation:pdStaggerIn .46s var(--ease) both;animation-delay:calc(var(--st,1) * 45ms)}
+@keyframes pdStaggerIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 ::view-transition-group(product-img){
-  animation-duration:.52s;
+  animation-duration:.48s;
   animation-timing-function:cubic-bezier(.22,1,.36,1);
-  border-radius:26px;
+  border-radius:24px;
   overflow:clip;
-  z-index:40;
+  z-index:95;
 }
 ::view-transition-old(product-img),
 ::view-transition-new(product-img){
   width:100%;height:100%;object-fit:cover;
-  animation-duration:.52s;
+  animation-duration:.48s;
   animation-timing-function:cubic-bezier(.22,1,.36,1);
 }
 ::view-transition-group(product-title),
 ::view-transition-group(product-price){
-  animation-duration:.46s;
+  animation-duration:.44s;
   animation-timing-function:cubic-bezier(.22,1,.36,1);
-  z-index:41;
+  z-index:96;
 }
-::view-transition-old(root){animation:vtOut .36s cubic-bezier(.22,1,.36,1) both}
-::view-transition-new(root){animation:vtIn .44s cubic-bezier(.22,1,.36,1) both}
-@keyframes vtOut{to{opacity:0;transform:scale(.988)}}
-@keyframes vtIn{from{opacity:0;transform:scale(1.01)}to{opacity:1;transform:none}}
+::view-transition-old(root){animation:vtOut .32s cubic-bezier(.22,1,.36,1) both}
+::view-transition-new(root){animation:vtIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes vtOut{to{opacity:1}}
+@keyframes vtIn{from{opacity:0}to{opacity:1}}
 .toast-root{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:100;display:grid;gap:8px;justify-items:center;width:max-content;max-width:92vw}
 .toast{
   background:var(--primary);color:var(--on-primary);padding:12px 24px;border-radius:99px;
@@ -1305,8 +1345,10 @@ textarea{resize:vertical}
 /* ---- responsive: iPad Portrait (<= 900px) ---- */
 @media(max-width:900px){
   .nav-actions .btn{display:none}
-  .hero-in,.contact-grid,.cart-grid,.checkout-grid,.pay-grid,.profile-grid,.auth-in,.pd,.pd-hero{grid-template-columns:1fr}
+  .hero-in,.contact-grid,.cart-grid,.checkout-grid,.pay-grid,.profile-grid,.auth-in,.pd,.pd-hero,.pd-ov-hero{grid-template-columns:1fr}
   .pd-hero{padding:22px;gap:24px}
+  .pd-ov-scroll{padding:16px}
+  .pd-ov-head{padding:12px 14px}
   .hero-text{text-align:center} .hero p{margin-inline:auto} .hero-cta,.hero-badges{justify-content:center}
   .hero-showcase-col{max-width:500px}
   .sc-stage{width:min(360px,80vw)}
