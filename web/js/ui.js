@@ -107,7 +107,7 @@ const addrText = a => `${a.line} ${a.sub} ${a.dist} ${a.prov} ${a.zip}`;
 function productCard(p) {
   const out = p.stock <= 0;
   const stockTag = out ? '<span class="tag tag-out">สินค้าหมด</span>' : p.stock <= 10 ? `<span class="tag tag-low">เหลือ ${p.stock} ${CATS[p.cat].unit}</span>` : '';
-  return `<article class="card product ${out ? 'is-out' : ''}">
+  return `<article class="card product ${out ? 'is-out' : ''}" data-pid="${p.id}">
     <button class="p-art" data-act="p-detail" data-id="${p.id}" aria-label="ดูรายละเอียด ${esc(p.name)}">
       ${p.best ? '<span class="tag tag-best">ขายดี</span>' : ''}${stockTag}
       ${productArt(p)}
@@ -115,7 +115,7 @@ function productCard(p) {
     </button>
     <div class="p-body">
       <span class="p-cat">${CATS[p.cat].short}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
-      <h3 class="p-name">${esc(p.name)}</h3>
+      <h3 class="p-name"><button type="button" class="p-name-btn" data-act="p-detail" data-id="${p.id}">${esc(p.name)}</button></h3>
       <p class="p-flavor">${esc(p.flavor)}</p>
       <p class="p-desc">${esc(p.desc)}</p>
       <div class="p-allergen">${p.allergens.map(a => `<span>${ALLERGENS[a]}</span>`).join('')}</div>

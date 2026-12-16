@@ -566,29 +566,76 @@ function openAddrModal(id) {
   openModal(`<h3>${id ? 'แก้ไข' : 'เพิ่ม'}ที่อยู่</h3><form id="addrForm" data-id="${id || ''}" novalidate>${addrFields('', a, true)}<button class="btn btn-primary btn-block">บันทึกที่อยู่</button></form>`);
 }
 
-/* ---------- รายละเอียดสินค้า (modal) ---------- */
-async function openProduct(id) {
-  const p = Store.product(id); if (!p) return;
-  await Store.loadReviews(id);
-  const revs = Store.reviews(id); const u = Store.me();
+/* ---------- รายละเอียดสินค้า (หน้าเต็มพร้อม View Transition) ---------- */
+function renderProductReviewsHTML(p) {
+  const revs = Store.reviews(p.id);
+  const u = Store.me();
   const avg = revs.length ? (revs.reduce((n, r) => n + r.rating, 0) / revs.length).toFixed(1) : null;
-  openModal(`<div class="pd">
-    <div class="pd-art">${productArt(p)}</div>
-    <div class="pd-info">
-      <span class="p-cat">${CATS[p.cat].label}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
-      <h2>${esc(p.name)}</h2><p class="p-flavor">${esc(p.flavor)}</p>
-      <div class="rating">${avg ? `${ICON.star} ${avg} (${revs.length} รีวิว)` : '<span class="muted">ยังไม่มีรีวิว</span>'}</div>
-      <p>${esc(p.desc)}</p>
-      <h4>ส่วนผสม</h4><p class="muted">${esc(p.ingredients)}</p>
-      <h4>สารก่อภูมิแพ้</h4><div class="allergen-list">${p.allergens.map(a => `<span>${ALLERGENS[a]}</span>`).join('')}</div>
-      <div class="pd-buy"><div class="p-price big">${price(p.price)}<small>/${CATS[p.cat].unit}</small></div>
-        <div class="qty" data-qty><button type="button" data-act="q-dec">−</button><input value="1" inputmode="numeric"><button type="button" data-act="q-inc">+</button></div>
-        <button class="btn btn-primary" data-act="add" data-id="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>${ICON.cart} เพิ่มลงตะกร้า</button></div>
-      <small class="muted">${p.stock > 0 ? `คงเหลือ ${p.stock} ${CATS[p.cat].unit}` : 'สินค้าหมด'}</small>
-    </div></div>
-    <div class="pd-reviews"><h4>รีวิวจากลูกค้า</h4>
-      ${revs.slice(0, 5).map(r => `<div class="rv"><b>${esc(r.name)}</b> ${starsHTML(r.rating)}<p>${esc(r.text)}</p></div>`).join('') || '<p class="muted">เป็นคนแรกที่รีวิวสินค้านี้</p>'}
-      ${u ? `<form id="reviewForm" data-id="${p.id}"><div class="grid2"><label class="field"><span>ให้คะแนน</span><select name="rating"><option value="5">5 คะแนน – ดีเยี่ยม</option><option value="4">4 คะแนน – ดี</option><option value="3">3 คะแนน – ปานกลาง</option><option value="2">2 คะแนน – พอใช้</option><option value="1">1 คะแนน – ควรปรับปรุง</option></select></label>
-        <label class="field"><span>ความเห็น</span><input name="text" placeholder="เล่าให้ฟังหน่อย..." required></label></div><button class="btn btn-soft btn-sm">ส่งรีวิว</button></form>` : '<p class="muted sm"><a href="#/login" data-act="modal-close">เข้าสู่ระบบ</a> เพื่อเขียนรีวิว</p>'}
-    </div>`, 'lg');
+  return `
+    <div class="row-between">
+      <h3>รีวิวจากลูกค้า</h3>
+      <div class="rating">${avg ? `${ICON.star} <b>${avg}</b> <span class="muted">(${revs.length} รีวิว)</span>` : '<span class="muted sm">ยังไม่มีรีวิว</span>'}</div>
+    </div>
+    <div class="pd-rv-list mt-s">
+      ${revs.length ? revs.slice(0, 8).map(r => `<div class="rv"><div class="row-between"><b>${esc(r.name)}</b>${starsHTML(r.rating)}</div><p>${esc(r.text)}</p></div>`).join('') : '<p class="muted">เป็นคนแรกที่รีวิวเมนูนี้</p>'}
+    </div>
+    ${u ? `<form id="reviewForm" data-id="${p.id}" class="mt-s"><div class="grid2"><label class="field"><span>ให้คะแนน</span><select name="rating"><option value="5">5 คะแนน – ดีเยี่ยม</option><option value="4">4 คะแนน – ดี</option><option value="3">3 คะแนน – ปานกลาง</option><option value="2">2 คะแนน – พอใช้</option><option value="1">1 คะแนน – ควรปรับปรุง</option></select></label>
+      <label class="field"><span>ความเห็น</span><input name="text" placeholder="เล่าความอร่อยให้ฟังหน่อย..." required></label></div><button class="btn btn-soft btn-sm">ส่งรีวิว</button></form>`
+      : '<p class="muted sm mt-s"><a href="#/login">เข้าสู่ระบบ</a> เพื่อเขียนรีวิวสินค้านี้</p>'}`;
 }
+
+Pages.product = ([id]) => {
+  const p = Store.product(id);
+  if (!p) { go('#/products'); return ''; }
+  const out = p.stock <= 0;
+  const revs = Store.reviews(p.id);
+  const avg = revs.length ? (revs.reduce((n, r) => n + r.rating, 0) / revs.length).toFixed(1) : null;
+  const related = Store.products().filter(x => x.active && x.id !== p.id).slice(0, 4);
+
+  return `<section class="wrap page pd-page">
+    <div class="pd-topbar">
+      <button type="button" class="back-pill" data-act="p-back" data-id="${p.id}">← กลับไปหน้าสินค้า</button>
+      <span class="muted sm">${CATS[p.cat]?.label || ''}</span>
+    </div>
+
+    <div class="pd-hero" data-pid="${p.id}">
+      <div class="pd-art ${out ? 'is-out' : ''}">
+        ${p.best ? '<span class="tag tag-best">ขายดี</span>' : ''}
+        ${out ? '<span class="tag tag-out">สินค้าหมด</span>' : p.stock <= 10 ? `<span class="tag tag-low">เหลือ ${p.stock} ${CATS[p.cat].unit}</span>` : ''}
+        ${productArt(p)}
+      </div>
+
+      <div class="pd-info">
+        <span class="p-cat pd-stagger" style="--st:1">${CATS[p.cat].label}${p.pieces > 1 ? ` · ${p.pieces} ชิ้น` : ''}</span>
+        <h1 class="pd-title">${esc(p.name)}</h1>
+        <p class="p-flavor pd-stagger" style="--st:2">${esc(p.flavor)}</p>
+        <div class="rating pd-stagger" id="pdRating" style="--st:2">${avg ? `${ICON.star} ${avg} (${revs.length} รีวิว)` : '<span class="muted">อบสดใหม่ตามออเดอร์</span>'}</div>
+
+        <div class="p-price big pd-price">${price(p.price)}<small>/${CATS[p.cat].unit}</small></div>
+
+        <p class="pd-desc pd-stagger" style="--st:3">${esc(p.desc)}</p>
+
+        <div class="pd-meta pd-stagger" style="--st:4">
+          <div class="pd-meta-block"><h4>ส่วนผสมหลัก</h4><p class="muted">${esc(p.ingredients || 'เนยแท้ ช็อกโกแลตคุณภาพ แป้งสาลี')}</p></div>
+          <div class="pd-meta-block"><h4>สารก่อภูมิแพ้</h4><div class="allergen-list">${(p.allergens || []).map(a => `<span>${ALLERGENS[a]}</span>`).join('')}</div></div>
+        </div>
+
+        <div class="pd-buy pd-stagger" style="--st:5">
+          <div class="qty" data-qty><button type="button" data-act="q-dec" aria-label="ลด">−</button><input value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" data-act="q-inc" aria-label="เพิ่ม">+</button></div>
+          <button class="btn btn-primary btn-lg" data-act="add" data-id="${p.id}" ${out ? 'disabled' : ''}>${ICON.cart} เพิ่มลงตะกร้า</button>
+          <button class="btn btn-soft btn-lg" data-act="buy-now" data-id="${p.id}" ${out ? 'disabled' : ''}>สั่งซื้อเลย</button>
+        </div>
+        <small class="muted pd-stagger" style="--st:5">${out ? 'สินค้าหมดชั่วคราว' : `พร้อมจำหน่าย · คงเหลือ ${p.stock} ${CATS[p.cat].unit}`}</small>
+      </div>
+    </div>
+
+    <div class="card pad pd-reviews-card pd-stagger" id="pdReviewsBox" style="--st:6">
+      ${renderProductReviewsHTML(p)}
+    </div>
+
+    ${related.length ? `<section class="pd-related">
+      <div class="row-between"><h3>เมนูอื่นที่คุณอาจชอบ</h3><a class="back" href="#/products" style="margin:0">ดูทั้งหมด →</a></div>
+      <div class="grid-products mt-s">${related.map(productCard).join('')}</div>
+    </section>` : ''}
+  </section>`;
+};

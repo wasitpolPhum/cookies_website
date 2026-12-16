@@ -4,18 +4,159 @@ let slipData = null;
 let slipBlob = null;
 let lastHash = null;
 let routeSeq = 0;
+let vtOrigin = { hash: '#/products', pid: null, scrollY: 0 };
+
+function parseHash(h) {
+  const raw = String(h || '').replace(/^#\/?/, '');
+  const [pathPart, qs = ''] = raw.split('?');
+  const parts = pathPart.split('/').filter(Boolean);
+  return { raw, name: parts[0] || 'home', parts, q: Object.fromEntries(new URLSearchParams(qs)) };
+}
+function clearVTNames() {
+  $$('[style*="view-transition-name"]').forEach(el => { el.style.viewTransitionName = ''; });
+}
+function tagCardVT(card) {
+  clearVTNames();
+  if (!card) return;
+  const img = $('.p-art', card);
+  const title = $('.p-name', card);
+  const pr = $('.p-price', card);
+  if (img) img.style.viewTransitionName = 'product-img';
+  if (title) title.style.viewTransitionName = 'product-title';
+  if (pr) pr.style.viewTransitionName = 'product-price';
+}
+function tagDetailVT() {
+  clearVTNames();
+  const hero = $('.pd-hero');
+  if (!hero) return;
+  const img = $('.pd-art', hero);
+  const title = $('.pd-title', hero);
+  const pr = $('.pd-price', hero);
+  if (img) img.style.viewTransitionName = 'product-img';
+  if (title) title.style.viewTransitionName = 'product-title';
+  if (pr) pr.style.viewTransitionName = 'product-price';
+}
+function runViewTransition(domUpdate, afterDone) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof document.startViewTransition === 'function' && !reduce) {
+    const vt = document.startViewTransition(() => { domUpdate(); });
+    vt.finished.catch(() => {}).finally(() => {
+      clearVTNames();
+      document.documentElement.style.scrollBehavior = '';
+      if (afterDone) afterDone();
+    });
+  } else {
+    domUpdate();
+    clearVTNames();
+    document.documentElement.style.scrollBehavior = '';
+    if (afterDone) afterDone();
+  }
+}
+async function hydrateProductReviews(id) {
+  const p = Store.product(id);
+  if (!p) return;
+  await Store.loadReviews(id);
+  const box = $('#pdReviewsBox');
+  if (box && $('.pd-hero')?.dataset.pid === id) {
+    box.innerHTML = renderProductReviewsHTML(p);
+    const revs = Store.reviews(id);
+    const avg = revs.length ? (revs.reduce((n, r) => n + r.rating, 0) / revs.length).toFixed(1) : null;
+    const rt = $('#pdRating');
+    if (rt && avg) rt.innerHTML = `${ICON.star} ${avg} (${revs.length} รีวิว)`;
+  }
+}
+function openProductPage(id, triggerEl) {
+  const p = Store.product(id);
+  if (!p) return;
+  const cur = parseHash(location.hash);
+  if (cur.name !== 'product') {
+    vtOrigin = { hash: location.hash || '#/products', pid: id, scrollY: window.scrollY };
+  } else {
+    vtOrigin.pid = id;
+  }
+  const srcCard = triggerEl?.closest('.product') || $(`.product[data-pid="${id}"]`);
+  tagCardVT(srcCard);
+
+  closeModal();
+  stopShowcase();
+  Store.unsubscribeOrder();
+  history.pushState(null, '', '#/product/' + id);
+  lastHash = location.hash;
+  Store.trackPage();
+
+  runViewTransition(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    $('#app').classList.remove('fade');
+    $('#app').innerHTML = Pages.product([id]);
+    renderHeader();
+    initEffects(true);
+    tagDetailVT();
+  }, () => hydrateProductReviews(id));
+}
+function backFromProduct(pid, useHistoryHash = null) {
+  const targetHash = useHistoryHash || vtOrigin.hash || '#/products';
+  const targetScroll = (targetHash === vtOrigin.hash) ? (vtOrigin.scrollY || 0) : 0;
+  const t = parseHash(targetHash);
+  tagDetailVT();
+
+  closeModal();
+  stopShowcase();
+  Store.unsubscribeOrder();
+  if (!useHistoryHash) {
+    history.pushState(null, '', targetHash);
+  }
+  lastHash = location.hash;
+  Store.trackPage();
+
+  runViewTransition(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    $('#app').classList.remove('fade');
+    const html = (Pages[t.name] || Pages.products)(t.parts.slice(1), t.q);
+    if (html) $('#app').innerHTML = html;
+    renderHeader();
+    initEffects(true);
+    window.scrollTo(0, targetScroll);
+    const card = $(`.product[data-pid="${pid}"]`);
+    if (card) tagCardVT(card);
+  }, () => { Store.loadProducts(); });
+}
 
 async function route() {
   const seq = ++routeSeq;
+  const parsed = parseHash(location.hash);
+  const { raw, name, parts, q } = parsed;
+
+  // Browser Back/Forward View Transition: leaving #/product/:id back to grid
+  const activePd = $('.pd-hero');
+  if (activePd && (name === 'products' || name === 'home') && Store.products().length) {
+    backFromProduct(activePd.dataset.pid, location.hash || '#/products');
+    return;
+  }
+  // Browser Forward View Transition: entering #/product/:id from grid
+  if (name === 'product' && parts[1] && $(`.product[data-pid="${parts[1]}"]`) && Store.product(parts[1])) {
+    const srcCard = $(`.product[data-pid="${parts[1]}"]`);
+    tagCardVT(srcCard);
+    closeModal(); stopShowcase(); Store.unsubscribeOrder();
+    lastHash = location.hash; Store.trackPage();
+    runViewTransition(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      $('#app').classList.remove('fade');
+      $('#app').innerHTML = Pages.product([parts[1]]);
+      renderHeader();
+      initEffects(true);
+      tagDetailVT();
+    }, () => hydrateProductReviews(parts[1]));
+    return;
+  }
+
   if (location.hash !== lastHash) {
     document.documentElement.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
     lastHash = location.hash;
     setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 50);
   }
-  const raw = location.hash.replace(/^#\/?/, ''); const [pathPart, qs = ''] = raw.split('?');
-  const parts = pathPart.split('/').filter(Boolean); const name = parts[0] || 'home';
-  const q = Object.fromEntries(new URLSearchParams(qs));
   closeModal();
   stopShowcase();
   Store.unsubscribeOrder();
@@ -30,7 +171,7 @@ async function route() {
   Store.trackPage();
 
   // โหลดข้อมูลสดจาก Supabase ตามหน้า
-  if (name === 'products' || name === 'home') {
+  if (name === 'products' || name === 'home' || name === 'product') {
     await Store.loadProducts();
   } else if (name === 'checkout') {
     await Promise.all([Store.loadProducts(), Store.loadSlots(), Store.loadDayUsage(16)]);
@@ -49,6 +190,9 @@ async function route() {
     $('#app').innerHTML = html;
     $('#app').classList.remove('fade'); void $('#app').offsetWidth; $('#app').classList.add('fade');
     initEffects();
+  }
+  if (name === 'product' && parts[1]) {
+    hydrateProductReviews(parts[1]);
   }
   if (name === 'order' && parts[1]) {
     Store.subscribeOrder(parts[1], () => {
@@ -202,7 +346,7 @@ function initShowcase() {
   resetAuto();
 }
 
-function initEffects() {
+function initEffects(instant = false) {
   if (revealObs) revealObs.disconnect();
   initShowcase();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -216,7 +360,7 @@ function initEffects() {
     el.classList.add('reveal');
     el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms');
   });
-  if (reduce || typeof IntersectionObserver === 'undefined') {
+  if (instant || reduce || typeof IntersectionObserver === 'undefined') {
     targets.forEach(el => el.classList.add('in'));
   } else {
     revealObs = new IntersectionObserver(entries => {
@@ -337,7 +481,12 @@ const A = {
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i.value) || 1);
     if (Store.addToCart(el.dataset.id, qty)) { flyToCart(el); toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit}`); i.value = 1; }
   },
-  'p-detail': el => openProduct(el.dataset.id),
+  'buy-now': el => {
+    const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i?.value) || 1);
+    if (Store.addToCart(el.dataset.id, qty)) go('#/checkout');
+  },
+  'p-detail': el => openProductPage(el.dataset.id, el),
+  'p-back': el => backFromProduct(el.dataset.id),
   'cart-inc': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
   'cart-dec': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty - 1); route(); },
   'cart-rm': el => { Store.setQty(el.dataset.id, 0); route(); },
@@ -503,7 +652,7 @@ const FORMS = {
     const r = await Store.addReview(f.dataset.id, +d.rating, d.text.trim());
     setBusy(f, false);
     if (r.error) { toast(r.error, 'err'); return; }
-    toast('ขอบคุณสำหรับรีวิว'); openProduct(f.dataset.id);
+    toast('ขอบคุณสำหรับรีวิว'); hydrateProductReviews(f.dataset.id);
   },
   async custChatForm(f) {
     const inp = $('#custChatIn');
