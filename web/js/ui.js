@@ -236,5 +236,5 @@ function renderFooter() {
     <div><h4>เมนู</h4><a href="#/products">สินค้าทั้งหมด</a><a href="#/orders">คำสั่งซื้อของฉัน</a><a href="#/contact">ติดต่อร้าน</a></div>
     <div><h4>ติดต่อ</h4><a class="foot-row" href="tel:${SHOP.phoneTel}">${ICON.phone}<span>${SHOP.phoneDisplay}</span></a><a class="foot-row" href="${SHOP.lineUrl}" target="_blank" rel="noopener">${ICON.chat}<span>LINE ${SHOP.lineId}</span></a><span class="foot-row">${ICON.clock}<span>${SHOP.hours}</span></span></div>
     <div><h4>บริการ</h4><span class="foot-row">${ICON.flame}<span>อบสดใหม่ทุกออเดอร์</span></span><span class="foot-row">${ICON.gift}<span>แพ็กของขวัญ + การ์ดอวยพร</span></span><span class="foot-row">${ICON.shield}<span>ชำระเงินปลอดภัย</span></span></div>
-  </div><div class="copy">© ${new Date().getFullYear()} ${SHOP.name} · Baked fresh &amp; made with love</div>`;
+  </div><div class="copy">© ${new Date().getFullYear()} ${SHOP.website || SHOP.name} · Baked fresh &amp; made with love</div>`;
 }
