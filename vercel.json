@@ -3,11 +3,13 @@
   "framework": null,
   "buildCommand": null,
   "redirects": [
-    { "source": "/admin", "destination": "/admin/", "permanent": false }
+    { "source": "/admin", "destination": "/admin/", "permanent": false },
+    { "source": "/landing", "destination": "/landing/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/", "destination": "/web/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
-    { "source": "/((?!admin/|web/).*)", "destination": "/web/$1" }
+    { "source": "/landing/", "destination": "/landing/index.html" },
+    { "source": "/((?!admin/|web/|landing/).*)", "destination": "/web/$1" }
   ]
 }
