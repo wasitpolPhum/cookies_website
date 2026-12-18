@@ -1,5 +1,5 @@
 /* ====== Router + Event handling (Supabase async) ====== */
-const GUARDED = ['checkout', 'payment', 'upload'];
+const GUARDED = ['cart', 'checkout', 'payment', 'upload', 'orders', 'order', 'profile'];
 let slipData = null;
 let slipBlob = null;
 let lastHash = null;
@@ -252,7 +252,7 @@ async function route() {
 
   if (GUARDED.includes(name) && !Store.me()) {
     DB.set('next', '#/' + raw);
-    toast('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกก่อนชำระเงิน', 'err');
+    toast('กรุณาเข้าสู่ระบบหรือสมัครสมาชิกก่อนใช้งาน', 'err');
     go('#/login');
     return;
   }
@@ -540,6 +540,15 @@ window._onChatMessage = async (msg) => {
 };
 
 function afterLogin() { const n = DB.get('next', null); DB.del('next'); go(n || '#/home'); }
+function requireAuth(msg = 'กรุณาเข้าสู่ระบบหรือสมัครสมาชิกก่อนดำเนินการ', nextHash) {
+  if (Store.me()) return true;
+  DB.set('next', nextHash || location.hash || '#/home');
+  closeProductOverlay(true);
+  closeModal();
+  toast(msg, 'err');
+  go('#/login');
+  return false;
+}
 function setBusy(f, busy) { const b = $('button[type=submit], button:not([type])', f); if (b) b.disabled = busy; }
 
 /* ---------- click ---------- */
@@ -563,14 +572,17 @@ const A = {
   'sc-prev': () => { $('#heroShowcase')?._resetAuto?.(); goShowcase(scState.idx - 1, -1); },
   'sc-go': el => { const i = +el.dataset.i; $('#heroShowcase')?._resetAuto?.(); goShowcase(i, i >= scState.idx ? 1 : -1); },
   'sc-buy': el => {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนสั่งซื้อสินค้า')) return;
     const p = Store.product(el.dataset.id);
     if (p && Store.addToCart(p.id, 1)) { flyToCart(el); toast(`เพิ่ม ${p.name} ลงตะกร้าแล้ว`); }
   },
   'add': el => {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนสั่งซื้อสินค้า')) return;
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i.value) || 1);
     if (Store.addToCart(el.dataset.id, qty)) { flyToCart(el); toast(`เพิ่มลงตะกร้าแล้ว ${qty} ${CATS[Store.product(el.dataset.id).cat].unit}`); i.value = 1; }
   },
   'buy-now': el => {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนสั่งซื้อสินค้า')) return;
     const box = el.closest('.p-buy,.pd-buy'); const i = $('.qty input', box); const qty = Math.max(1, parseInt(i?.value) || 1);
     if (Store.addToCart(el.dataset.id, qty)) { closeProductOverlay(true); go('#/checkout'); }
   },
@@ -589,24 +601,20 @@ const A = {
     swapProductOverlay(list[(i + 1) % list.length].id, 1);
   },
   'pd-jump': el => swapProductOverlay(el.dataset.id, +(el.dataset.dir || 1)),
-  'cart-inc': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
-  'cart-dec': el => { const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty - 1); route(); },
-  'cart-rm': el => { Store.setQty(el.dataset.id, 0); route(); },
-  'coupon': () => {
-    const c = $('#couponIn').value.trim().toUpperCase();
-    if (!c) { DB.del('coupon'); route(); return; }
-    if (!COUPONS[c]) { toast('โค้ดส่วนลดไม่ถูกต้อง', 'err'); return; }
-    DB.set('coupon', c); toast(`ใช้โค้ด ${c} แล้ว (${COUPONS[c].label})`); route();
-  },
-  'to-checkout': () => { if (!Store.cartLines().length) return; go('#/checkout'); },
+  'cart-inc': el => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการตะกร้าสินค้า')) return; const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty + 1); route(); },
+  'cart-dec': el => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการตะกร้าสินค้า')) return; const l = Store.cart().find(x => x.id === el.dataset.id); Store.setQty(el.dataset.id, l.qty - 1); route(); },
+  'cart-rm': el => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการตะกร้าสินค้า')) return; Store.setQty(el.dataset.id, 0); route(); },
+  'to-checkout': () => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนชำระเงิน', '#/checkout')) return; if (!Store.cartLines().length) return; go('#/checkout'); },
   'copy': el => { navigator.clipboard?.writeText(el.dataset.v).then(() => toast(`คัดลอก ${el.dataset.v} แล้ว`)); },
   'cancel-order': async el => {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนดำเนินการ')) return;
     if (!confirm('ต้องการยกเลิกคำสั่งซื้อนี้หรือไม่?')) return;
     const r = await Store.cancelOrder(el.dataset.id);
     if (r.error) { toast(r.error, 'err'); return; }
     toast('ยกเลิกคำสั่งซื้อแล้ว'); go('#/orders');
   },
   'request-cancel': el => {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนดำเนินการ')) return;
     openModal(`<h3>ขอยกเลิกคำสั่งซื้อ ${esc(el.dataset.id)}</h3>
       <p class="muted">คำขอของคุณจะถูกส่งไปยังแอดมินเพื่อตรวจสอบและพิจารณาอนุมัติ</p>
       <form id="cancelReqForm" data-id="${esc(el.dataset.id)}" novalidate class="mt-s">
@@ -626,9 +634,9 @@ const A = {
       </form>
       <p class="muted sm mt-s">หรือติดต่อร้าน: <a href="tel:${SHOP.phoneTel}">${SHOP.phoneDisplay}</a> · <a href="${SHOP.lineUrl}" target="_blank" rel="noopener">LINE ${SHOP.lineId}</a></p>`, 'sm');
   },
-  'addr-new': () => openAddrModal(),
-  'addr-edit': el => openAddrModal(el.dataset.id),
-  'addr-del': async el => { if (!confirm('ลบที่อยู่นี้?')) return; await Store.deleteAddress(el.dataset.id); route(); },
+  'addr-new': () => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการที่อยู่')) return; openAddrModal(); },
+  'addr-edit': el => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการที่อยู่')) return; openAddrModal(el.dataset.id); },
+  'addr-del': async el => { if (!requireAuth('กรุณาเข้าสู่ระบบก่อนจัดการที่อยู่')) return; if (!confirm('ลบที่อยู่นี้?')) return; await Store.deleteAddress(el.dataset.id); route(); },
   'admin-tab': el => { adminTab = el.dataset.k; route(); },
   'admin-refresh': () => { route(); toast('อัปเดตข้อมูลล่าสุดแล้ว'); },
   'admin-filter': el => { adminFilter = el.dataset.k; route(); },
@@ -761,6 +769,7 @@ const FORMS = {
     closeModal(); toast('บันทึกที่อยู่แล้ว'); route();
   },
   async reviewForm(f) {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนเขียนรีวิว')) return;
     const d = fd(f); if (!d.text.trim()) return;
     setBusy(f, true);
     const r = await Store.addReview(f.dataset.id, +d.rating, d.text.trim());
@@ -769,6 +778,7 @@ const FORMS = {
     toast('ขอบคุณสำหรับรีวิว'); hydrateProductReviews(f.dataset.id);
   },
   async custChatForm(f) {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนแชทกับร้าน')) return;
     const inp = $('#custChatIn');
     const body = (inp?.value || '').trim();
     if (!body) return;
@@ -779,6 +789,7 @@ const FORMS = {
     $('#custChatIn')?.focus();
   },
   async contactForm(f) {
+    if (!requireAuth('กรุณาเข้าสู่ระบบก่อนส่งข้อความถึงร้าน')) return;
     clearErrs(f); const d = fd(f); let ok = true;
     if (!d.name.trim()) { setErr(f, 'name', 'กรุณากรอกชื่อ'); ok = false; }
     if (!Store.validPhone(d.phone)) { setErr(f, 'phone', 'เบอร์โทรไม่ถูกต้อง'); ok = false; }
@@ -939,6 +950,7 @@ setTimeout(hidePageLoader, 6000);
 Theme.apply(Theme.load());
 setupThemePanel();
 $('#chatFab')?.addEventListener('click', async () => {
+  if (!requireAuth('กรุณาเข้าสู่ระบบก่อนแชทกับร้าน')) return;
   const d = $('#chatDrawer'); if (!d) return;
   d.hidden = !d.hidden;
   if (!d.hidden) { await Store.markChatsRead(); renderChatWidget(); $('#custChatIn')?.focus(); }
