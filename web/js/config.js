@@ -4,7 +4,7 @@ const SUPABASE_KEY = 'sb_publishable_SrbfntY0Kdqb5uZsr8gC_A_cYc_UudY';
 
 const SHOP = {
   name: 'Bake All Night',
-  website: 'www.BakeAllNight.com',
+  website: 'BakeAllNight.com',
   tagline: 'HOMEMADE WITH LOVE',
   phoneDisplay: '082 669 4241',   // เบอร์ที่แสดงซ้ายบนทุกหน้า
   phoneTel: '0826694241',          // เบอร์จริงสำหรับกดโทร

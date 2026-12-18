@@ -5,7 +5,7 @@ const SUPABASE_KEY = 'sb_publishable_SrbfntY0Kdqb5uZsr8gC_A_cYc_UudY';
 const SHOP_NAME = 'Bake All Night';
 const STOREFRONT_URL = (typeof location !== 'undefined' && location.pathname.startsWith('/admin'))
   ? '/'
-  : 'https://cookieswebsite-dusky.vercel.app/';
+  : 'https://BakeAllNight.com/';
 const ALLOWED_ADMINS = ['wasitphum.k@gmail.com', 'pornphum.k@gmail.com'];
 
 const CATS = {
