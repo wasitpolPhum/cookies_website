@@ -244,7 +244,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 /* ---- warm bakery hero + interactive vortex showcase ---- */
 .hero{
-  position:relative;padding:44px 0 64px;overflow:hidden;
+  position:relative;padding:36px 0 50px;overflow:hidden;
   background:
     radial-gradient(ellipse at 82% 24%, color-mix(in srgb,var(--soft) 80%,transparent) 0, transparent 54%),
     radial-gradient(ellipse at 12% 88%, color-mix(in srgb,var(--accent) 14%,transparent) 0, transparent 48%),
@@ -296,18 +296,18 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 @keyframes heroArtIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 
 .sc-stage{
-  position:relative;width:min(410px,100%);aspect-ratio:1;margin:0 auto -36px;
+  position:relative;width:min(350px,43vh,100%);aspect-ratio:1;margin:10px auto 14px;
   display:grid;place-items:center;
 }
 .hero-arch{
-  position:absolute;inset:-4% 4% 2%;
+  position:absolute;inset:-2% 4% -3%;
   border-radius:240px 240px 32px 32px;
   border:1.5px solid color-mix(in srgb,var(--accent) 36%,transparent);
   background:linear-gradient(180deg,color-mix(in srgb,#fff 60%,transparent),transparent 78%);
   pointer-events:none;
 }
 .hero-ring{
-  position:absolute;inset:-3%;width:106%;height:106%;
+  position:absolute;inset:-1.5%;width:103%;height:103%;
   color:var(--primary);pointer-events:none;z-index:1;
   animation:spinSlow 50s linear infinite;
 }
@@ -386,7 +386,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 }
 
 .ship-seal{
-  position:absolute;left:-46px;top:-16px;z-index:6;width:96px;height:96px;border-radius:50%;
+  position:absolute;left:-32px;top:4px;z-index:6;width:84px;height:84px;border-radius:50%;
   background:var(--primary);color:var(--on-primary);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;
   transform:rotate(-12deg);text-align:center;line-height:1;
@@ -398,9 +398,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   border:2px dashed var(--soft);animation:spinSlow 22s linear infinite;
 }
 @keyframes sealBreathe{0%,100%{transform:rotate(-12deg) translateY(0) scale(1)}50%{transform:rotate(-7deg) translateY(-5px) scale(1.05)}}
-.ship-seal b{font-family:var(--logo);font-size:1.45rem;font-weight:700;color:var(--soft);line-height:.88;margin-top:-2px}
-.ship-seal span{font-size:.54rem;letter-spacing:.2em;line-height:1}
-.ship-seal small{font-size:.52rem;line-height:1;margin-top:1px}
+.ship-seal b{font-family:var(--logo);font-size:1.28rem;font-weight:700;color:var(--soft);line-height:.88;margin-top:-2px}
+.ship-seal span{font-size:.5rem;letter-spacing:.18em;line-height:1}
+.ship-seal small{font-size:.48rem;line-height:1;margin-top:1px}
 
 /* warm frosted-glass horizontal flavor panel below medallion */
 .sc-panel{
@@ -408,7 +408,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   background:color-mix(in srgb,#fff 78%,var(--bg));
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
-  border-radius:26px;padding:18px 20px 16px;
+  border-radius:24px;padding:15px 18px 13px;
   box-shadow:var(--shadow-lg);
 }
 .sc-panel-head{
