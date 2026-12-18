@@ -115,13 +115,6 @@ Pages.home = () => {
   </div></section>
   ${waveSVG('from-alt')}
 
-  <section class="section"><div class="wrap">
-    <div class="promo">
-      <div class="promo-copy"><span class="eyebrow light">WELCOME GIFT</span><h2>อบสดใหม่ทุกออเดอร์</h2><p>คัดสรรเนยแท้และช็อกโกแลตคุณภาพ หอมกรุ่นจากเตาถึงมือคุณ</p></div>
-      <button type="button" class="promo-code" data-act="copy" data-v="WELCOME20" title="คลิกเพื่อคัดลอกโค้ด"><small>สมาชิกใหม่ใช้โค้ด</small><b>WELCOME20</b><small>ลด 20 บาท · แตะเพื่อคัดลอก</small></button>
-    </div>
-  </div></section>
-
   <section class="section tight"><div class="wrap">
     ${sectionHead('Why Us', 'ความตั้งใจในทุกชิ้นที่อบ')}
     <div class="feat-grid">
@@ -174,8 +167,6 @@ Pages.contact = () => `
     <div class="contact-cards">
       <a class="card c-card" href="tel:${SHOP.phoneTel}"><span>${ICON.phone}</span><div><small>โทรศัพท์</small><b>${SHOP.phoneDisplay}</b></div></a>
       <a class="card c-card" href="${SHOP.lineUrl}" target="_blank" rel="noopener"><span>${ICON.chat}</span><div><small>LINE ID</small><b>${SHOP.lineId}</b></div></a>
-      <div class="card c-card"><span>${ICON.clock}</span><div><small>เวลาทำการ</small><b>${SHOP.hours}</b></div></div>
-      <div class="card c-card"><span>${ICON.pin}</span><div><small>ที่อยู่ร้าน</small><b>${SHOP.address}</b></div></div>
       <div class="card c-card"><span>${ICON.mail}</span><div><small>อีเมล</small><b>${SHOP.email}</b></div></div>
     </div>
     <div class="card pad">
@@ -273,7 +264,6 @@ function openEmailVerifyModal(email) {
 Pages.cart = () => {
   const lines = Store.cartLines();
   if (!lines.length) return `<section class="wrap page">${stepper(1)}<div class="empty-state"><div class="empty-ico">${ICON.cart}</div><h2>ตะกร้าของคุณยังว่างอยู่</h2><p>มาเลือกคุกกี้อร่อย ๆ กันเลย</p><a class="btn btn-primary" href="#/products">เลือกซื้อสินค้า</a></div></section>`;
-  const cp = Store.coupon();
   return `<section class="wrap page">${stepper(1)}<h1 class="page-title">ตะกร้าสินค้า</h1>
   <div class="cart-grid">
     <div class="card">
@@ -287,8 +277,7 @@ Pages.cart = () => {
     </div>
     <aside class="card pad sum">
       <h3>สรุปคำสั่งซื้อ</h3>
-      <div class="coupon"><input id="couponIn" placeholder="โค้ดส่วนลด" value="${cp || ''}"><button class="btn btn-soft btn-sm" data-act="coupon">ใช้โค้ด</button></div>
-      ${summaryRows(lines.map(l => ({ name: `${l.p.name} × ${l.qty}`, amt: l.qty * l.p.price })), Store.subtotal(), Store.discount(), Store.total(), cp)}
+      ${summaryRows(lines.map(l => ({ name: `${l.p.name} × ${l.qty}`, amt: l.qty * l.p.price })), Store.subtotal(), 0, Store.total(), null)}
       <button class="btn btn-primary btn-block btn-lg" data-act="to-checkout">ดำเนินการชำระเงิน →</button>
       <a class="btn btn-ghost btn-block" href="#/products">เลือกสินค้าเพิ่ม</a>
     </aside>

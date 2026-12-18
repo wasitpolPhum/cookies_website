@@ -10,8 +10,6 @@ const SHOP = {
   phoneTel: '0826694241',          // เบอร์จริงสำหรับกดโทร
   lineId: 'pornphum',
   lineUrl: 'https://line.me/ti/p/~pornphum',
-  hours: 'ทุกวัน อังคาร–อาทิตย์ 09:00 – 18:00 น. (หยุดวันจันทร์)',
-  address: '123 ถนนสุขใจ แขวงบางนา เขตบางนา กรุงเทพฯ 10260',
   email: 'hello@bakeallnight.shop',
   bank: {
     name: 'ธนาคารกสิกรไทย (KBank)',

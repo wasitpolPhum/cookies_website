@@ -417,9 +417,9 @@ const Store = {
     else { if (p && qty > p.stock) { toast(`สินค้าเหลือเพียง ${p.stock} ${CATS[p.cat].unit}`, 'err'); qty = p.stock; } const line = c.find(l => l.id === id); if (line) line.qty = qty; }
     Store.saveCart(c);
   },
-  coupon() { const c = DB.get('coupon', null); return c && COUPONS[c] ? c : null; },
-  discount() { const c = Store.coupon(); return c ? COUPONS[c].calc(Store.subtotal()) : 0; },
-  total() { return Math.max(0, Store.subtotal() - Store.discount()); },
+  coupon() { return null; },
+  discount() { return 0; },
+  total() { return Store.subtotal(); },
 
   /* ---- Orders ---- */
   orders() { return State.orders; },
@@ -454,7 +454,7 @@ const Store = {
     const items = Store.cart().map(l => ({ id: l.id, qty: l.qty }));
     const { data, error } = await sb.rpc('place_order', {
       p_address: address, p_pickup_date: pickup.date, p_pickup_time: pickup.time,
-      p_note: note || '', p_coupon: Store.coupon() || '', p_items: items
+      p_note: note || '', p_coupon: '', p_items: items
     });
     if (error) {
       const m = error.message || '';
