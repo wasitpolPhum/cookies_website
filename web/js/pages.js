@@ -188,7 +188,7 @@ Pages.contact = () => `
 
 /* ---------- สมัคร / เข้าสู่ระบบ ---------- */
 const authShell = (title, sub, body, foot) => `<section class="auth"><div class="wrap auth-in">
-  <div class="auth-art"><div>${cookieSVG('#DDA864', '#4A2A1A', 5, 180)}</div><h2>${SHOP.name}</h2><p>สมัครสมาชิกครั้งเดียว<br>ระบบจำโปรไฟล์และที่อยู่ให้ ไม่ต้องกรอกซ้ำ</p></div>
+  <div class="auth-art"><div class="auth-logo-wrap"><img src="img/brand-logo.png" alt="${SHOP.name}" class="auth-logo"></div><h2>${SHOP.name}</h2><p>สมัครสมาชิกครั้งเดียว<br>ระบบจำโปรไฟล์และที่อยู่ให้ ไม่ต้องกรอกซ้ำ</p></div>
   <div class="card pad auth-card"><h1>${title}</h1><p class="muted">${sub}</p>${body}<div class="auth-foot">${foot}</div></div></div></section>`;
 
 Pages.signup = () => Store.me() ? (go('#/profile'), '') : authShell('สมัครสมาชิก', 'กรอกข้อมูลเพื่อสร้างบัญชี และยืนยันตัวตนด้วยรหัสที่ส่งทางอีเมล', `
